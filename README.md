@@ -56,13 +56,21 @@ remotes::install_github("LuciaRomera-2004/epimediologiadual", force = TRUE)
 ## Estructura del Repositorio
 
 epimediologiadual/
+
 ├── DESCRIPTION                   # Metadatos del paquete y dependencias
+
 ├── NAMESPACE                     # Exportación de funciones y manuales (roxygen2)
+
 ├── README.md                     # Documentación principal del repositorio
+
 ├── R/
+
 │   └── indicadores_diagnosticos.R # Función principal y validaciones
+
 ├── man/
+
 │   └── indicadores_diagnosticos.Rd# Manual de ayuda (?indicadores_diagnosticos)
+
 └── stata/                        # Código y comandos equivalentes para Stata
 
 ## Sintaxis y Parámetros
@@ -135,5 +143,7 @@ Tanto el paquete de R (epimediologiadual) como el comando correspondiente de Sta
 ## Autores y licencia
 
 Desarrollado por: Alba Diez Santos, Camilo Andrés Escobar Sarmiento, Miguel Ángel Mesas Uzal, Paula Hernández Villa, Daniel Mateos Gómez y Lucía Romera Pascual (LuciaRomera-2004)
+
 Asignatura: Software para Gestión de Bases de Datos (SGBD) — Curso 2026/2027
+
 Licencia: Este proyecto está bajo la Licencia MIT.
