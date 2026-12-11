@@ -16,7 +16,7 @@ El proyecto forma parte de la **Práctica II de la asignatura Sistemas de Gesti�
 6. [Validación de Argumentos y Casos Límite](#-validación-de-argumentos-y-casos-límite)
 7. [Ejemplo de Uso y Caso Clínico de Referencia](#-ejemplo-de-uso-y-caso-clínico-de-referencia)
 8. [Equivalencia Dual (R y Stata)](#-equivalencia-dual-r-y-stata)
-9. [Autora y Licencia](#-autora-y-licencia)
+9. [Autores y Licencia](#-autores-y-licencia)
 
 ---
 
@@ -40,3 +40,100 @@ Es necesario disponer del paquete `remotes` o `devtools`:
 if (!requireNamespace("remotes", quietly = TRUE)) {
   install.packages("remotes")
 }
+```
+
+### Instalación desde GitHub
+
+```R
+remotes::install_github("LuciaRomera-2004/epimediologiadual")
+```
+Para forzar la actualización a la última versión disponible en el repositorio:
+
+```R
+remotes::install_github("LuciaRomera-2004/epimediologiadual", force = TRUE)
+```
+
+## Estructura del Repositorio
+
+epimediologiadual/
+├── DESCRIPTION                   # Metadatos del paquete y dependencias
+├── NAMESPACE                     # Exportación de funciones y manuales (roxygen2)
+├── README.md                     # Documentación principal del repositorio
+├── R/
+│   └── indicadores_diagnosticos.R # Función principal y validaciones
+├── man/
+│   └── indicadores_diagnosticos.Rd# Manual de ayuda (?indicadores_diagnosticos)
+└── stata/                        # Código y comandos equivalentes para Stata
+
+## Sintaxis y Parámetros
+
+Función Principal: indicadores_diagnosticos()
+
+```R
+indicadores_diagnosticos(VP, FP, FN, VN, prevalencia = NULL, conf_level = 0.95)
+```
+Parámetros:
+  - VP (numeric, Obligatorio): Verdaderos Positivos (enfermos con prueba positiva).
+  - FP (numeric, Obligatorio): Falsos Positivos (sanos con prueba positiva).
+  - FN (numeric, Obligatorio): Falsos Negativos (enfermos con prueba negativa).
+  - VN (numeric, Obligatorio): Verdaderos Negativos (sanos con prueba negativa).
+  - prevalencia (numeric, Opcional, por defecto NULL): Prevalencia poblacional en proporción (0 a 1) para el ajuste Bayesiano de VPP y VPN.
+  - conf_level (numeric, Opcional, por defecto 0.95): Nivel de confianza para los intervalos de confianza (0 a 1).
+
+## Indicadores Calculados y Métodos Estadísticos
+
+La función devuelve un data.frame ordenado con los 8 indicadores requeridos, sus estimaciones puntuales y sus correspondientes límites de intervalo de confianza redondeados a 4 decimales:
+  - Sensibilidad (Se)
+    - Fórmula Puntual: VP / (VP + FN)
+    - Método de IC: Método exacto de Clopper-Pearson (Binomial)
+  - Especificidad (Sp)
+    - Fórmula Puntual: VN / (VN + FP)
+    - Método de IC: Método exacto de Clopper-Pearson (Binomial)
+  - Valor Predictivo Positivo (VPP)
+    - Fórmula Puntual: Muestral VP / (VP + FP) o Bayesiano (Se * p) / (Se * p + (1 - Sp) * (1 - p))
+    - Método de IC: Clopper-Pearson o propagación Bayesiana
+  - Valor Predictivo Negativo (VPN)
+    - Fórmula Puntual: Muestral VN / (VN + FN) o Bayesiano (Sp * (1 - p)) / (Sp * (1 - p) + (1 - Se) * p)
+    - Método de IC: Clopper-Pearson o propagación Bayesiana
+  - Razón de Verosimilitud Positiva (LR+)
+    - Fórmula Puntual: Se / (1 - Sp)
+    - Método de IC: Transformación logarítmica (Simel et al.)
+  - Razón de Verosimilitud Negativa (LR-)
+    - Fórmula Puntual: (1 - Se) / Sp
+    - Método de IC: Transformación logarítmica (Simel et al.)
+  - Odds Ratio Diagnóstico (OR)
+    - Fórmula Puntual: (VP * VN) / (FP * FN)
+    - Método de IC: Transformación logarítmica de Woolf
+  - Índice de Youden (J)
+    - Fórmula Puntual: Se + Sp - 1
+    - Método de IC: Estimación puntual (IC = NA)
+    
+## Validación de Argumentos y Casos Límite
+
+El paquete incluye controles automáticos que impiden la ejecución ante datos incoherentes:
+  1. Recuentos enteros no negativos: Comprobación de que VP, FP, FN, VN sean números mayores o iguales a cero.
+  2. Prevalencia en rango válido: La prevalencia introducida debe estar entre 0 y 1.
+  3. Manejo de denominadores nulos: Si alguna celda o suma marginal es cero (ej. VP + FN = 0 o FP * FN = 0), el sistema asigna automáticamente NA a la estimación puntual y al intervalo de confianza afectado.
+  
+## Ejemplo de Uso y Caso Clínico de Referencia
+
+Con los datos de referencia obligatorios (VP = 11, FP = 34, FN = 2, VN = 294):
+
+```R
+library(epimediologiadual)
+
+# Ejecución estándar
+indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294)
+```
+
+## Equivalencia Dual (R y Stata)
+
+Tanto el paquete de R (epimediologiadual) como el comando correspondiente de Stata comparten exactamente la misma metodología estadística:
+  - Las estimaciones puntuales e intervalos de confianza coinciden al 4º decimal.
+  - Ambas herramientas se prueban contra el mismo caso clínico común y escenarios límite.
+  
+## Autores y licencia
+
+Desarrollado por: Alba Diez Santos, Camilo Andrés Escobar Sarmiento, Miguel Ángel Mesas Uzal, Paula Hernández Villa, Daniel Mateos Gómez y Lucía Romera Pascual (LuciaRomera-2004)
+Asignatura: Software para Gestión de Bases de Datos (SGBD) — Curso 2026/2027
+Licencia: Este proyecto está bajo la Licencia MIT.
