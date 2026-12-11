@@ -168,8 +168,8 @@ indicadores_diagnosticos <- function(VP, FP, FN, VN, prevalencia = NULL, conf_le
   }
 
   # --- 5. FORMATO DE SALIDA Y REDONDEO FINAL ---
-  etiqueta_vpp <- if (is.null(prevalencia)) "Valor predictivo positivo (VPP)" else "Valor predictivo positivo ajustado por Bayes (VPP Bayes)"
-  etiqueta_vpn <- if (is.null(prevalencia)) "Valor predictivo negativo (VPN)" else "Valor predictivo negativo ajustado por Bayes (VPN Bayes)"
+  etiqueta_vpp <- if (is.null(prevalencia)) "VPP" else "VPP (Ajustado Bayes)"
+  etiqueta_vpn <- if (is.null(prevalencia)) "VPN" else "VPN (Ajustado Bayes)"
   pct_conf <- paste0(conf_level * 100, "%")
 
   res <- data.frame(
@@ -177,12 +177,14 @@ indicadores_diagnosticos <- function(VP, FP, FN, VN, prevalencia = NULL, conf_le
                   "Razón de verosimilitud positiva (LR+)", "Razón de verosimilitud negativa (LR-)",
                   "Odds Ratio (OR)", "Índice de Youden (J)"),
     Estimacion = c(sens, espec, vpp, vpn, lr_pos, lr_neg, or, youden),
-    IC_Inf = c(sens_ic[1], espec_ic[1], vpp_ic[1], vpn_ic[1], lr_pos_ic[1], lr_neg_ic[1], or_ic[1], youden_ic[1]),
-    IC_Sup = c(sens_ic[2], espec_ic[2], vpp_ic[2], vpn_ic[2], lr_pos_ic[2], lr_neg_ic[2], or_ic[2], youden_ic[2]),
+    IC_Inf = c(sens_ic[1], espec_ic[1], vpp_ic[1], vpn_ic[1],
+               lr_pos_ic[1], lr_neg_ic[1], or_ic[1], NA),
+    IC_Sup = c(sens_ic[2], espec_ic[2], vpp_ic[2], vpn_ic[2],
+               lr_pos_ic[2], lr_neg_ic[2], or_ic[2], NA),
     stringsAsFactors = FALSE
   )
 
-  # Cambiar los nombres de las columnas de los IC reflejando el porcentaje de confianza
+  # Cambiar los nombres de las columnas reflejando el nivel de confianza elegido
   colnames(res)[3:4] <- c(paste0("IC_Inf_", pct_conf), paste0("IC_Sup_", pct_conf))
 
   # Redondeo final a 4 decimales
