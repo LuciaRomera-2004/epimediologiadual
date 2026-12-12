@@ -1,298 +1,142 @@
-
 {smcl}
-{* Version 0.2.0}
-
+{* Version 0.3.0}
 {title:Indicadores diagnosticos y medidas de asociacion}
 
 {p 4 4 2}
-{bf:indicadores_diagnosticos} - Calculo de indicadores
-epidemiologicos a partir de una tabla de contingencia 2x2.
+{bf:indicadores_diagnosticos} - Indicadores epidemiologicos a partir de una tabla 2x2.
 
 {title:Sintaxis}
 
 {p 8 8 2}
-{cmd:indicadores_diagnosticos} {it:VP FP FN VN}
+{cmd:indicadores_diagnosticos}{cmd:,}
+{opt vp(#)} {opt fp(#)} {opt fn(#)} {opt vn(#)}
+[{opt prevalencia(#)} {opt conf_level(#)}]
 
 {title:Descripcion}
 
 {p 4 4 2}
-El comando calcula indicadores de rendimiento diagnostico,
-capacidad predictiva y asociacion diagnostica a partir de
-los cuatro recuentos de una tabla de contingencia 2x2.
+Calcula ocho indicadores de rendimiento diagnostico y asociacion. No necesita una base de datos cargada.
 
-{p 4 4 2}
-No requiere una base de datos previamente cargada.
+{title:Argumentos y opciones}
 
-{title:Argumentos}
+{phang}{opt vp(#)}: Verdaderos positivos (obligatorio).
 
-{p 4 8 2}
-{bf:VP}: Numero de verdaderos positivos.
+{phang}{opt fp(#)}: Falsos positivos (obligatorio).
 
-{p 4 8 2}
-{bf:FP}: Numero de falsos positivos.
+{phang}{opt fn(#)}: Falsos negativos (obligatorio).
 
-{p 4 8 2}
-{bf:FN}: Numero de falsos negativos.
+{phang}{opt vn(#)}: Verdaderos negativos (obligatorio).
 
-{p 4 8 2}
-{bf:VN}: Numero de verdaderos negativos.
+{phang}{opt prevalencia(#)}: Prevalencia poblacional, estrictamente entre 0 y 1. Si se omite, se calculan los valores predictivos muestrales. Si se indica, se ajustan mediante Bayes.
 
-{p 4 4 2}
-Los cuatro argumentos son obligatorios y deben introducirse
-en el orden indicado.
+{phang}{opt conf_level(#)}: Nivel de confianza en proporcion, estrictamente entre 0 y 1. Por defecto, 0.95.
 
 {title:Tabla de contingencia}
 
-{p 4 4 2}
-La tabla de contingencia se organiza de la siguiente manera:
-
 {asis}
                        Enfermo (D+)    Sano (D-)
-
     Prueba positiva         VP             FP
     Prueba negativa         FN             VN
 {smcl}
 
-{title:Indicadores calculados}
+{title:Indicadores y metodos estadisticos}
 
-{p 4 8 2}
-{bf:Sensibilidad (SE):}
-Probabilidad de obtener un resultado positivo en un enfermo.
+{phang}{bf:Sensibilidad (Se)} = VP/(VP+FN).
 
-{p 8 8 2}
-SE = VP / (VP + FN)
+{phang}{bf:Especificidad (Sp)} = VN/(VN+FP).
 
-{p 4 8 2}
-{bf:Especificidad (SP):}
-Probabilidad de obtener un resultado negativo en un sano.
+{phang}{bf:VPP muestral} = VP/(VP+FP).
 
-{p 8 8 2}
-SP = VN / (VN + FP)
+{phang}{bf:VPN muestral} = VN/(VN+FN).
 
-{p 4 8 2}
-{bf:Valor predictivo positivo (VPP):}
-Probabilidad de estar enfermo dado un resultado positivo.
+{phang}{bf:LR+} = Se/(1-Sp).
 
-{p 8 8 2}
-VPP = VP / (VP + FP)
+{phang}{bf:LR-} = (1-Se)/Sp.
 
-{p 4 8 2}
-{bf:Valor predictivo negativo (VPN):}
-Probabilidad de estar sano dado un resultado negativo.
+{phang}{bf:OR diagnostico} = (VP*VN)/(FP*FN).
 
-{p 8 8 2}
-VPN = VN / (VN + FN)
-
-{p 4 8 2}
-{bf:Razon de verosimilitud positiva (LR+):}
-Cociente entre la probabilidad de obtener un resultado
-positivo en enfermos y en sanos.
-
-{p 8 8 2}
-LR+ = SE / (1 - SP)
-
-{p 4 8 2}
-{bf:Razon de verosimilitud negativa (LR-):}
-Cociente entre la probabilidad de obtener un resultado
-negativo en enfermos y en sanos.
-
-{p 8 8 2}
-LR- = (1 - SE) / SP
-
-{p 4 8 2}
-{bf:Odds ratio diagnostico (OR):}
-Medida de asociacion entre el resultado de la prueba
-diagnostica y el estado real de enfermedad.
-
-{p 8 8 2}
-OR = (VP * VN) / (FP * FN)
-
-{p 4 8 2}
-{bf:Indice de Youden (J):}
-Medida de la capacidad de discriminacion de la prueba.
-
-{p 8 8 2}
-J = SE + SP - 1
+{phang}{bf:Youden (J)} = Se+Sp-1. Solo se proporciona estimacion puntual.
 
 {p 4 4 2}
-El indice de Youden toma valores entre -1 y 1.
+Los IC de las cuatro proporciones muestrales se calculan con la formula de Wilson. Los IC de LR+ y LR- se calculan por aproximacion normal en escala logaritmica; para la OR se utiliza el metodo de Woolf.
 
-{title:Metodos estadisticos}
-
-{p 4 8 2}
-{bf:Sensibilidad, especificidad, VPP y VPN:}
-Los intervalos de confianza del 95% se calculan mediante
-el metodo de Wilson, utilizando el comando
-{help ci:cii proportions} con la opcion wilson.
-
-{p 4 8 2}
-{bf:Razones de verosimilitud:}
-Los intervalos de confianza del 95% se calculan mediante
-una aproximacion normal en escala logaritmica.
-
-{p 4 8 2}
-{bf:Odds ratio diagnostico:}
-El intervalo de confianza del 95% se calcula mediante
-el metodo de Woolf, utilizando una aproximacion normal
-en escala logaritmica.
-
-{p 4 8 2}
-{bf:Indice de Youden:}
-Se proporciona exclusivamente la estimacion puntual.
+{title:Ajuste por prevalencia poblacional}
 
 {p 4 4 2}
-El nivel de confianza es fijo e igual al 95%.
-Los valores predictivos se calculan directamente a partir
-de los recuentos de la tabla, sin ajuste por prevalencia
-poblacional externa.
+Si p es la prevalencia poblacional, se aplican las formulas:
 
-{title:Validacion de argumentos}
+{p 8 8 2}VPP = Se*p / (Se*p + (1-Sp)*(1-p)).
 
-{p 4 4 2}
-El comando comprueba que:
-
-{p 8 12 2}
-- Se introducen exactamente cuatro argumentos.
-
-{p 8 12 2}
-- Todos los argumentos son numericos.
-
-{p 8 12 2}
-- Los recuentos son numeros enteros no negativos.
-
-{p 8 12 2}
-- No existen valores perdidos.
-
-{p 8 12 2}
-- El tamano total de la muestra es mayor que cero.
+{p 8 8 2}VPN = Sp*(1-p) / ((1-Se)*p + Sp*(1-p)).
 
 {p 4 4 2}
-Si alguna de estas condiciones no se cumple, el comando
-muestra un mensaje de error y finaliza con el codigo 198.
+Los limites ajustados se obtienen propagando los limites inferiores y superiores marginales de Wilson de Se y Sp, tratando p como fija. Son aproximaciones y no garantizan la cobertura nominal solicitada; no incorporan incertidumbre sobre p. Se conserva este procedimiento por concordancia con la implementacion actual de R.
 
-{title:Tratamiento de casos limite}
-
-{p 4 4 2}
-Se permiten recuentos iguales a cero, siempre que
-el tamano total de la muestra sea mayor que cero.
+{title:Validacion y casos limite}
 
 {p 4 4 2}
-Cuando el denominador de un indicador es cero,
-el resultado se representa mediante un valor perdido (.).
+Los cuatro recuentos deben ser numericos, enteros, no negativos y no perdidos. La suma total debe ser positiva y representable. Las opciones invalidas generan un error controlado.
 
 {p 4 4 2}
-Las razones de verosimilitud y el indice de Youden
-requieren la presencia de enfermos y sanos.
-
-{p 4 4 2}
-El intervalo de confianza de LR+ requiere que VP y FP
-sean positivos. El intervalo de LR- requiere que FN y VN
-sean positivos.
-
-{p 4 4 2}
-El intervalo de confianza de la odds ratio requiere
-que las cuatro celdas sean estrictamente positivas.
-
-{p 4 4 2}
-No se aplica ninguna correccion de continuidad a las
-celdas de la tabla.
-
-{p 4 4 2}
-El simbolo (.) identifica los resultados no disponibles
-o los intervalos de confianza no calculados.
-
-{title:Presentacion de resultados}
-
-{p 4 4 2}
-Los resultados se muestran en una matriz de ocho filas
-y tres columnas:
-
-{p 8 12 2}
-- Estimacion: estimacion puntual.
-
-{p 8 12 2}
-- IC_inf_95: limite inferior del intervalo de confianza.
-
-{p 8 12 2}
-- IC_sup_95: limite superior del intervalo de confianza.
-
-{p 4 4 2}
-Los resultados se muestran con cuatro decimales,
-sin modificar la precision interna de los calculos.
+Los denominadores nulos producen valores perdidos (.). Se permiten celdas iguales a cero. No se aplica correccion de continuidad. LR+ y LR- requieren ambos grupos de enfermedad; sus IC requieren VP y FP positivos, o FN y VN positivos, respectivamente. El IC de OR requiere las cuatro celdas positivas. Los valores predictivos ajustados necesitan ambos grupos. Los limites aproximados ajustados pueden estar disponibles aunque la estimacion puntual sea indefinida. El IC de Youden no se calcula.
 
 {title:Resultados almacenados}
 
 {p 4 4 2}
-{cmd:indicadores_diagnosticos} almacena los siguientes
-resultados en r():
+La matriz de ocho filas y tres columnas (Estimacion, IC_Inf, IC_Sup) se muestra con cuatro decimales. El formato de salida no aplica un redondeo explicito a los resultados almacenados. Las filas, en orden, son Sensibilidad, Especificidad, VPP, VPN, LR_positivo, LR_negativo, Odds_Ratio y Youden.
 
 {col 5}{bf:Escalares}
-{col 9}{cmd:r(N)}{col 28}Tamano total de la muestra
-{col 9}{cmd:r(SE)}{col 28}Sensibilidad
-{col 9}{cmd:r(SP)}{col 28}Especificidad
-{col 9}{cmd:r(VPP)}{col 28}Valor predictivo positivo
-{col 9}{cmd:r(VPN)}{col 28}Valor predictivo negativo
-{col 9}{cmd:r(LRplus)}{col 28}Razon de verosimilitud positiva
-{col 9}{cmd:r(LRneg)}{col 28}Razon de verosimilitud negativa
-{col 9}{cmd:r(OR)}{col 28}Odds ratio diagnostico
-{col 9}{cmd:r(Youden)}{col 28}Indice de Youden
+{col 9}{cmd:r(sensibilidad)}{col 32}Sensibilidad
+{col 9}{cmd:r(especificidad)}{col 32}Especificidad
+{col 9}{cmd:r(vpp)}{col 32}VPP
+{col 9}{cmd:r(vpn)}{col 32}VPN
+{col 9}{cmd:r(lr_pos)}{col 32}LR+
+{col 9}{cmd:r(lr_neg)}{col 32}LR-
+{col 9}{cmd:r(or)}{col 32}Odds ratio
+{col 9}{cmd:r(youden)}{col 32}Indice de Youden
+{col 9}{cmd:r(N)}{col 32}Tamano total
+{col 9}{cmd:r(conf_level)}{col 32}Nivel de confianza
+{col 9}{cmd:r(prevalencia)}{col 32}Prevalencia; (.) si se omite
 
-{col 5}{bf:Matrices}
-{col 9}{cmd:r(resultados)}{col 28}Matriz completa de resultados
+{col 5}{bf:Matriz}
+{col 9}{cmd:r(resultados)}{col 32}Matriz completa de indicadores
 
 {title:Ejemplos}
 
-{p 4 4 2}
-Caso clinico obligatorio de la Practica II:
-
-{phang2}{cmd:. indicadores_diagnosticos 11 34 2 294}
-
-{p 4 4 2}
-Consultar los resultados almacenados:
+{phang2}{cmd:. indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294)}
 
 {phang2}{cmd:. return list}
 
-{p 4 4 2}
-Recuperar la sensibilidad:
+{phang2}{cmd:. display r(sensibilidad)}
 
-{phang2}{cmd:. display r(SE)}
+{phang2}{cmd:. matrix M = r(resultados)}
 
-{p 4 4 2}
-Guardar la matriz completa de resultados:
+{phang2}{cmd:. matlist M, format(%12.4f)}
 
-{phang2}{cmd:. matrix resultados = r(resultados)}
+{phang2}{cmd:. indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294) prevalencia(0.05) conf_level(0.99)}
 
-{phang2}{cmd:. matlist resultados, format(%12.4f)}
+{p 4 4 2}Ejemplos de entradas invalidas (ejecutar por separado):
 
-{p 4 4 2}
-Ejemplo de error controlado:
+{phang2}{cmd:. indicadores_diagnosticos, vp(-11) fp(34) fn(2) vn(294)}
 
-{phang2}{cmd:. indicadores_diagnosticos -11 34 2 294}
+{phang2}{cmd:. indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294) prevalencia(-1)}
+
+{phang2}{cmd:. indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294) conf_level(1.5)}
 
 {title:Requisitos}
 
-{p 4 4 2}
-El programa declara compatibilidad con Stata 16.0.
-No requiere paquetes estadisticos adicionales.
+{p 4 4 2}El programa declara version 16.0 de Stata. No requiere paquetes adicionales.
 
 {title:Autores}
 
-{p 4 4 2}
-[Camilo Escobar, Alba Diez, Paula Hernandez, Daniel Mateos, Miguel Angel Mesas, Lucia Romera]
+{p 4 4 2}Alba Diez Santos (Albadisan), Camilo Andres Escobar Sarmiento (camiloescobra00), Miguel Angel Mesas Uzal (ma01ucm), Paula Hernandez Villa (paulahdezvilla), Daniel Mateos Gomez (danmateo03) y Lucia Romera Pascual (LuciaRomera-2004).
 
-{p 4 4 2}
-Master en Bioestadistica.
-Universidad Complutense de Madrid (UCM).
+{p 4 4 2}Master en Bioestadistica, Universidad Complutense de Madrid. Practica II de Software para la Gestion de Bases de Datos.
 
-{p 4 4 2}
-Practica II - Software para la Gestion de Bases de Datos.
+{title:Repositorio}
 
-{title:Repositorio de GitHub}
-
-{p 4 4 2}
-{browse "https://github.com/LuciaRomera-2004/epimediologiadual"}
+{p 4 4 2}{browse "https://github.com/LuciaRomera-2004/epimediologiadual"}
 
 {title:Vease tambien}
 
-{p 4 4 2}
-{help ci}, {help return}, {help matrix}, {help matlist}
+{p 4 4 2}{help return}, {help matrix}, {help matlist}, {help ci}

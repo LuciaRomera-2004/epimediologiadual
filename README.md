@@ -1,32 +1,40 @@
 # epimediologiadual
 
-**epimediologiadual** es un paquete de R desarrollado para el cálculo, evaluación y análisis estadístico de **indicadores epidemiológicos y de rendimiento diagnóstico** a partir de tablas de contingencia 2x2.
+**epimediologiadual** es una herramienta epidemiológica dual desarrollada en R y
+Stata para el cálculo, evaluación y análisis estadístico de indicadores 
+epidemiológicos y de rendimiento diagnóstico a partir de tablas de contingencia 2x2.
 
-El proyecto forma parte de la **Práctica II de la asignatura Software para la Gestión de Bases de Datos (SGBD 2026/2027)** y proporciona una herramienta dual (R + Stata) reproducible, documentada e instalable directamente desde un repositorio público de GitHub.
+El proyecto forma parte de la 
+**Práctica II de la asignatura Software para la Gestión de Bases de Datos (SGBD 2026/2027)** 
+del Máster en Bioestadística de la Universidad Complutense de Madrid.
+
+Ambas implementaciones son reproducibles, documentadas e instalables directamente 
+desde un único repositorio público de GitHub.
 
 ---
 
 ## Índice de Contenidos
 
-1. [Objetivos del Paquete](#-objetivos-del-paquete)
-2. [Instalación](#-instalación)
-3. [Estructura del Repositorio](#-estructura-del-repositorio)
-4. [Sintaxis y Parámetros](#-sintaxis-y-parámetros)
-5. [Indicadores Calculados y Métodos Estadísticos](#-indicadores-calculados-y-métodos-estadísticos)
-6. [Validación de Argumentos y Casos Límite](#-validación-de-argumentos-y-casos-límite)
-7. [Ejemplo de Uso y Caso Clínico de Referencia](#-ejemplo-de-uso-y-caso-clínico-de-referencia)
-8. [Equivalencia Dual (R y Stata)](#-equivalencia-dual-r-y-stata)
-9. [Autores y Licencia](#-autores-y-licencia)
+1. [Objetivos del Paquete](#objetivos-del-paquete)
+2. [Instalación en R](#instalación-en-r)
+3. [Instalación en Stata](#instalación-en-stata)
+4. [Estructura del Repositorio](#estructura-del-repositorio)
+5. [Sintaxis y Parámetros](#sintaxis-y-parámetros)
+6. [Indicadores Calculados y Métodos Estadísticos](#indicadores-calculados-y-métodos-estadísticos)
+7. [Validación de Argumentos y Casos Límite](#validación-de-argumentos-y-casos-límite)
+8. [Ejemplo de Uso y Caso Clínico de Referencia](#ejemplo-de-uso-y-caso-clínico-de-referencia)
+9. [Equivalencia Dual (R y Stata)](#equivalencia-dual-r-y-stata)
+10. [Autores y Licencia](#autores-y-licencia)
+
 
 ---
 
 ## Objetivos del Paquete
 
-* **Evaluación Diagnóstica Completa:** Obtención puntual e intervalos de confianza al 95% para Sensibilidad, Especificidad, VPP, VPN, Razones de Verosimilitud (LR+, LR-), *Odds Ratio* diagnóstico (OR) e Índice de Youden (J).
+* **Evaluación Diagnóstica Completa:** Obtención puntual e intervalos de confianza al 95% por defecto para Sensibilidad, Especificidad, VPP, VPN, Razones de Verosimilitud (LR+, LR-), *Odds Ratio* diagnóstico (OR). Para el Índice de Youden (J) solo se obtiene la estimación puntual.
 * **Ajuste por Prevalencia Poblacional:** Corrección opcional de los Valores Predictivos (VPP y VPN) mediante el Teorema de Bayes cuando la prevalencia muestral difiere de la prevalencia real de la población objetivo.
-* **Control Riguroso de Errores:** Validación activa de entradas (recuentos no negativos, tipos de datos correctos) y prevención computacional de divisiones por cero mediante la devolución controlada de valores no disponibles (`NA`).
-* **Reproducibilidad y Alta Precisión:** Redondeo final exacto a 4 decimales manteniendo máxima precisión interna en cálculos intermedios para garantizar la concordancia con Stata y referencias externas.
-
+* **Control Riguroso de Errores:** Validación de los argumentos de entrada y tratamiento de resultados no definidos mediante `NA` en R y `.` en Stata.
+* **Reproducibilidad y Alta Precisión:** Presentación de resultados con cuatro decimales, evitando el redondeo de los cálculos intermedios.
 ---
 
 ## Instalación en R
@@ -53,51 +61,55 @@ Para forzar la actualización a la última versión disponible en el repositorio
 remotes::install_github("LuciaRomera-2004/epimediologiadual", force = TRUE)
 ```
 
+
 ## Instalación en Stata
 
 El comando `indicadores_diagnosticos` se puede instalar directamente desde GitHub mediante el sistema nativo de instalación de paquetes de red de Stata, sin necesidad de descargar manualmente los archivos fuente.
 
-#### Requisitos previos
+### Requisitos previos
 
 - Stata 16.0 o posterior.
 - Conexión a Internet.
 - No requiere paquetes estadísticos adicionales.
 
-#### Instalación desde GitHub
+### Instalación desde GitHub
 
 Ejecutar en la ventana de comandos de Stata:
 
 ```stata
-net install indicadores_diagnosticos, from("https://raw.githubusercontent.com/LuciaRomera-2004/epimediologiadual/master/stata")
+net install indicadores_diagnosticos, from("https://raw.githubusercontent.com/LuciaRomera-2004/epimediologiadual/master/stata/")
 ```
 
+### Actualización del paquete
 
-#### Comprobación de la instalación
+Si el usuario dispone de una versión anterior, puede actualizarla mediante:
+
+```stata
+net install indicadores_diagnosticos, from("https://raw.githubusercontent.com/LuciaRomera-2004/epimediologiadual/master/stata/") replace
+discard
+```
+
+### Comprobación de la instalación
 
 ```stata
 which indicadores_diagnosticos
 ```
 
-#### Consulta de la documentación de ayuda
+### Consulta de la documentación de ayuda
 
 ```stata
 help indicadores_diagnosticos
 ```
 
-#### Ejemplo de ejecución
+### Ejemplo de ejecución
 
-Una vez instalado, el comando puede utilizarse directamente, sin necesidad de cargar una base de datos ni ejecutar previamente otros archivos.
+Una vez instalado, el comando puede utilizarse directamente, sin necesidad de cargar una base de datos.
 
 ```stata
-indicadores_diagnosticos 11 34 2 294
+indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294)
 ```
 
-Los argumentos corresponden, respectivamente, a los verdaderos positivos (VP), falsos positivos (FP), falsos negativos (FN) y verdaderos negativos (VN) del caso clínico de referencia.
-
-
-## Estructura del Repositorio
-
-epimediologiadual/
+Los argumentos corresponden a los verdaderos positivos (VP), falsos positivos (FP), falsos negativos (FN) y verdaderos negativos (VN) del caso clínico de referencia.
 
 
 ## Estructura del Repositorio
@@ -131,24 +143,92 @@ La implementación en R se organiza siguiendo la estructura estándar de un paqu
 Ambas implementaciones se encuentran alojadas en un único repositorio público de GitHub, permitiendo su instalación directa desde sus respectivos entornos estadísticos.
 
 
+
 ## Sintaxis y Parámetros
 
-Función Principal: indicadores_diagnosticos()
+### Implementación en R
 
-```R
-indicadores_diagnosticos(VP, FP, FN, VN, prevalencia = NULL, conf_level = 0.95)
+```r
+indicadores_diagnosticos(VP, FP, FN, VN,
+                         prevalencia = NULL,
+                         conf_level = 0.95)
 ```
-Parámetros:
-  - VP (numeric, Obligatorio): Verdaderos Positivos (enfermos con prueba positiva).
-  - FP (numeric, Obligatorio): Falsos Positivos (sanos con prueba positiva).
-  - FN (numeric, Obligatorio): Falsos Negativos (enfermos con prueba negativa).
-  - VN (numeric, Obligatorio): Verdaderos Negativos (sanos con prueba negativa).
-  - prevalencia (numeric, Opcional, por defecto NULL): Prevalencia poblacional en proporción (0 a 1) para el ajuste Bayesiano de VPP y VPN.
-  - conf_level (numeric, Opcional, por defecto 0.95): Nivel de confianza para los intervalos de confianza (0 a 1).
+
+### Implementación en Stata
+
+```stata
+indicadores_diagnosticos, vp(#) fp(#) fn(#) vn(#) [prevalencia(#) conf_level(#)]
+```
+
+Los corchetes indican opciones facultativas y no deben escribirse al ejecutar el comando.
+
+### Argumentos de entrada
+
+| Argumento en R | Argumento en Stata | Descripción | Valor por defecto |
+|---|---|---|---|
+| `VP` | `vp()` | Verdaderos positivos | Obligatorio |
+| `FP` | `fp()` | Falsos positivos | Obligatorio |
+| `FN` | `fn()` | Falsos negativos | Obligatorio |
+| `VN` | `vn()` | Verdaderos negativos | Obligatorio |
+| `prevalencia` | `prevalencia()` | Prevalencia poblacional para el ajuste bayesiano | Sin ajuste |
+| `conf_level` | `conf_level()` | Nivel de confianza | 0.95 |
+
+Los cuatro recuentos deben ser números enteros no negativos y no perdidos. El tamaño total de la muestra debe ser mayor que cero.
+
+La prevalencia poblacional y el nivel de confianza, cuando se especifican numéricamente, deben estar estrictamente comprendidos entre 0 y 1.
+
+Si no se especifica la prevalencia, los valores predictivos se calculan directamente a partir de los recuentos de la tabla.
+
+### Resultados proporcionados
+
+En R, la función devuelve un `data.frame` con los ocho indicadores, sus estimaciones puntuales y los límites de los intervalos correspondientes.
+
+En Stata, el comando presenta una matriz de ocho filas y tres columnas:
+
+- `Estimacion`: estimación puntual.
+- `IC_Inf`: límite inferior.
+- `IC_Sup`: límite superior.
+
+Los resultados se presentan con cuatro decimales. No se aplica un redondeo explícito a los resultados intermedios.
+
+En Stata, los resultados quedan disponibles en `r()` para su utilización posterior en otros comandos y scripts.
+
+
+### Resultados almacenados en Stata
+
+| Resultado | Descripción |
+|---|---|
+| `r(sensibilidad)` | Sensibilidad |
+| `r(especificidad)` | Especificidad |
+| `r(vpp)` | Valor predictivo positivo |
+| `r(vpn)` | Valor predictivo negativo |
+| `r(lr_pos)` | Razón de verosimilitud positiva |
+| `r(lr_neg)` | Razón de verosimilitud negativa |
+| `r(or)` | Odds ratio diagnóstico |
+| `r(youden)` | Índice de Youden |
+| `r(N)` | Tamaño total de la muestra |
+| `r(prevalencia)` | Prevalencia poblacional; valor perdido si se omite |
+| `r(conf_level)` | Nivel de confianza utilizado |
+| `r(resultados)` | Matriz completa de resultados |
+
+Para consultar los resultados almacenados:
+
+```stata
+return list
+```
+
+Para recuperar la matriz completa:
+
+```stata
+matrix resultados = r(resultados)
+matlist resultados, format(%12.4f)
+```
+
+
 
 ## Indicadores Calculados y Métodos Estadísticos
 
-La función devuelve un data.frame ordenado con los 8 indicadores requeridos, sus estimaciones puntuales y sus correspondientes límites de intervalo de confianza redondeados a 4 decimales:
+Ambas implementaciones calculan los siguientes ocho indicadores:
   - Sensibilidad (Se)
     - Fórmula Puntual: VP / (VP + FN)
     - Método de IC: Método de Wilson (Score Test) para proporciones
@@ -171,32 +251,116 @@ La función devuelve un data.frame ordenado con los 8 indicadores requeridos, su
     - Fórmula Puntual: (VP * VN) / (FP * FN)
     - Método de IC: Transformación logarítmica (Woolf / Logit) con error estándar SE = sqrt((1 / VP) + (1 / FP) + (1 / FN) + (1 / VN))
   - Índice de Youden (J)
-    - Fórmula Puntual: Se + Sp - 1
-    - Método de IC: Combinación de límites de IC de Wilson (Sensibilidad_IC + Especificidad_IC - 1), acotado en [-1, 1]
+    - Fórmula puntual: Se + Sp - 1.
+    - Rango de valores: [-1, 1].
+    - Se proporciona exclusivamente la estimación puntual, tal como establece el enunciado de la práctica.
+
+### Consideraciones sobre el ajuste por prevalencia
+
+Los valores predictivos ajustados se obtienen mediante el teorema de Bayes, considerando la prevalencia poblacional como un valor fijo.
+
+Sus límites se calculan propagando los límites marginales de los intervalos de Wilson de la sensibilidad y la especificidad.
+
+Este procedimiento proporciona límites aproximados, pero no garantiza una cobertura igual al nivel de confianza nominal solicitado ni incorpora la incertidumbre de la prevalencia poblacional.
+
     
 ## Validación de Argumentos y Casos Límite
 
-El paquete incluye controles automáticos que impiden la ejecución ante datos incoherentes:
-  1. Recuentos enteros no negativos: Comprobación de que VP, FP, FN, VN sean números mayores o iguales a cero.
-  2. Prevalencia en rango válido: La prevalencia introducida debe estar entre 0 y 1.
-  3. Manejo de denominadores nulos: Si alguna celda o suma marginal es cero (ej. VP + FN = 0 o FP * FN = 0), el sistema asigna automáticamente NA a la estimación puntual y al intervalo de confianza afectado.
+La herramienta establece los siguientes criterios de validación:
+
+1. Los cuatro recuentos son obligatorios.
+2. Los recuentos deben ser numéricos, enteros, no negativos y no perdidos.
+3. El tamaño total de la muestra debe ser mayor que cero.
+4. La prevalencia poblacional, si se especifica, debe estar estrictamente entre 0 y 1.
+5. El nivel de confianza debe estar estrictamente entre 0 y 1.
+
+Se permiten celdas iguales a cero, siempre que el tamaño total de la muestra sea positivo.
+
+Cuando un denominador es cero, la estimación correspondiente se representa mediante `NA` en R y `.` en Stata.
   
+
 ## Ejemplo de Uso y Caso Clínico de Referencia
 
-Con los datos de referencia obligatorios (VP = 11, FP = 34, FN = 2, VN = 294):
+La tabla de contingencia correspondiente al caso clínico obligatorio de la práctica es:
 
-```R
+| Resultado de la prueba | Enfermos | Sanos |
+|---|---:|---:|
+| Positivo | 11 | 34 |
+| Negativo | 2 | 294 |
+
+El tamaño total de la muestra es de 341 individuos.
+
+### Ejemplo 1. Ejecución estándar
+
+#### R
+
+```r
 library(epimediologiadual)
 
-# Ejecución estándar
 indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294)
 ```
 
+#### Stata
+
+```stata
+indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294)
+```
+
+En ambos casos se utilizan valores predictivos muestrales y un nivel de confianza del 95%.
+
+### Ejemplo 2. Prevalencia poblacional y nivel de confianza
+
+Se establece una prevalencia poblacional del 5% y un nivel de confianza del 99%.
+
+#### R
+
+```r
+indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294,
+                         prevalencia = 0.05, conf_level = 0.99)
+```
+
+#### Stata
+
+```stata
+indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294) prevalencia(0.05) conf_level(0.99)
+```
+
+### Ejemplo 3. Error controlado
+
+Se introduce un recuento negativo para comprobar la validación de argumentos.
+
+#### R
+
+```r
+indicadores_diagnosticos(VP = -11, FP = 34, FN = 2, VN = 294)
+```
+
+#### Stata
+
+```stata
+indicadores_diagnosticos, vp(-11) fp(34) fn(2) vn(294)
+```
+
+Ambas implementaciones deben rechazar esta entrada.
+
+
+
 ## Equivalencia Dual (R y Stata)
 
-Tanto el paquete de R (epimediologiadual) como el comando correspondiente de Stata comparten exactamente la misma metodología estadística:
-  - Las estimaciones puntuales e intervalos de confianza coinciden al 4º decimal.
-  - Ambas herramientas se prueban contra el mismo caso clínico común y escenarios límite.
+Ambas implementaciones se han desarrollado utilizando procedimientos estadísticos metodológicamente equivalentes:
+
+- Método de Wilson para proporciones.
+- Teorema de Bayes para el ajuste de los valores predictivos.
+- Aproximación logarítmica para las razones de verosimilitud.
+- Método de Woolf para la odds ratio diagnóstica.
+- Estimación puntual del índice de Youden.
+
+La concordancia numérica se evaluó utilizando el caso clínico obligatorio y diferentes escenarios de entrada, comparando las estimaciones puntuales y los límites de los intervalos hasta el cuarto decimal.
+
+Asimismo, se contrastaron los resultados mediante un procedimiento de referencia independiente.
+
+Los resultados de estas comprobaciones se incorporarán a la documentación y a la memoria del proyecto.
+
   
 ## Autores y licencia
 
