@@ -142,8 +142,7 @@ Tanto el paquete de R (epimediologiadual) como el comando correspondiente de Sta
   
 ## Autores y licencia
 
-Desarrollado por: Alba Diez Santos, Camilo Andrés Escobar Sarmiento, Miguel Ángel Mesas Uzal, Paula Hernández Villa, Daniel Mateos Gómez y Lucía Romera Pascual (LuciaRomera-2004)
-
-Asignatura: Software para Gestión de Bases de Datos (SGBD) — Curso 2026/2027
+Desarrollado por: Alba Diez Santos (Albadisan), Camilo Andrés Escobar Sarmiento (camiloescobra00), Miguel Ángel Mesas Uzal (ma01ucm), Paula Hernández Villa (paulahdezvilla), Daniel Mateos Gómez (danmateo03) y Lucía Romera Pascual (LuciaRomera-2004)
+Asignatura: Software para la Gestión de Bases de Datos (SGBD) — Curso 2026/2027
 
 Licencia: Este proyecto está bajo la Licencia MIT.
