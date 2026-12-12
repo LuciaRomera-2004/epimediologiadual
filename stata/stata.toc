@@ -1,0 +1,11 @@
+
+v 3
+
+d EPIMEDIOLOGIADUAL
+d Herramienta epidemiologica dual (R + Stata).
+d Practica II - Software para la Gestion de Bases de Datos.
+d Master en Bioestadistica - Universidad Complutense de Madrid.
+d
+
+p indicadores_diagnosticos Indicadores diagnosticos y medidas de asociacion 2x2
+

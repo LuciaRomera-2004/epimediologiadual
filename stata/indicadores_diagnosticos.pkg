@@ -1,0 +1,16 @@
+
+v 3
+
+d INDICADORES_DIAGNOSTICOS
+d Herramienta epidemiologica dual (R + Stata).
+d Calculo de indicadores diagnosticos y medidas de asociacion 2x2.
+d Practica II - Software para la Gestion de Bases de Datos.
+d Master en Bioestadistica - Universidad Complutense de Madrid.
+d Version 0.2.0
+d
+
+f indicadores_diagnosticos.ado
+f indicadores_diagnosticos.sthlp
+
+e
+
