@@ -172,7 +172,6 @@ La función devuelve un data.frame ordenado con los 8 indicadores requeridos, su
     - Método de IC: Transformación logarítmica (Woolf / Logit) con error estándar SE = sqrt((1 / VP) + (1 / FP) + (1 / FN) + (1 / VN))
   - Índice de Youden (J)
     - Fórmula Puntual: Se + Sp - 1
-    - Método de IC: Combinación de límites de IC de Wilson (Sensibilidad_IC + Especificidad_IC - 1), acotado en [-1, 1]
     
 ## Validación de Argumentos y Casos Límite
 

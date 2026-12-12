@@ -161,11 +161,6 @@ indicadores_diagnosticos <- function(VP, FP, FN, VN, prevalencia = NULL, conf_le
 
   # E. Índice de Youden (J)
   youden <- if (!is.na(sens) && !is.na(espec)) sens + espec - 1 else NA
-  youden_ic <- if (!is.na(youden)) {
-    c(max(-1, sens_ic[1] + espec_ic[1] - 1), min(1, sens_ic[2] + espec_ic[2] - 1))
-  } else {
-    c(NA, NA)
-  }
 
   # --- 5. FORMATO DE SALIDA Y REDONDEO FINAL ---
   etiqueta_vpp <- if (is.null(prevalencia)) "VPP" else "VPP (Ajustado Bayes)"
