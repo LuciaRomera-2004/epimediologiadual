@@ -1,6 +1,6 @@
 # epimediologiadual
 
-**`epimediologiadual`** es un paquete de R desarrollado para el cálculo, evaluación y análisis estadístico de **indicadores epidemiológicos y de rendimiento diagnóstico** a partir de tablas de contingencia 2x2.
+**epimediologiadual** es un paquete de R desarrollado para el cálculo, evaluación y análisis estadístico de **indicadores epidemiológicos y de rendimiento diagnóstico** a partir de tablas de contingencia 2x2.
 
 El proyecto forma parte de la **Práctica II de la asignatura Software para la Gestión de Bases de Datos (SGBD 2026/2027)** y proporciona una herramienta dual (R + Stata) reproducible, documentada e instalable directamente desde un repositorio público de GitHub.
 
@@ -93,28 +93,28 @@ Parámetros:
 La función devuelve un data.frame ordenado con los 8 indicadores requeridos, sus estimaciones puntuales y sus correspondientes límites de intervalo de confianza redondeados a 4 decimales:
   - Sensibilidad (Se)
     - Fórmula Puntual: VP / (VP + FN)
-    - Método de IC: Método exacto de Clopper-Pearson (Binomial)
+    - Método de IC: Método de Wilson (Score Test) para proporciones
   - Especificidad (Sp)
     - Fórmula Puntual: VN / (VN + FP)
-    - Método de IC: Método exacto de Clopper-Pearson (Binomial)
+    - Método de IC: Método de Wilson (Score Test) para proporciones
   - Valor Predictivo Positivo (VPP)
-    - Fórmula Puntual: Muestral VP / (VP + FP) o Bayesiano (Se * p) / (Se * p + (1 - Sp) * (1 - p))
-    - Método de IC: Clopper-Pearson o propagación Bayesiana
+    - Fórmula Puntual: Muestral VP / (VP + FP) o Bayesiano (Se * prevalencia) / ((Se * prevalencia) + ((1 - Sp) * (1 - prevalencia)))
+    - Método de IC: Método de Wilson (muestral) o propagación Bayesiana combinando IC de Wilson de Se y Sp (con prevalencia, acotado entre 0 y 1)
   - Valor Predictivo Negativo (VPN)
-    - Fórmula Puntual: Muestral VN / (VN + FN) o Bayesiano (Sp * (1 - p)) / (Sp * (1 - p) + (1 - Se) * p)
-    - Método de IC: Clopper-Pearson o propagación Bayesiana
+    - Fórmula Puntual: Muestral VN / (VN + FN) o Bayesiano (Sp * (1 - prevalencia)) / (((1 - Se) * prevalencia) + (Sp * (1 - prevalencia)))
+    - Método de IC: Método de Wilson (muestral) o propagación Bayesiana combinando IC de Wilson de Se y Sp (con prevalencia, acotado entre 0 y 1)
   - Razón de Verosimilitud Positiva (LR+)
     - Fórmula Puntual: Se / (1 - Sp)
-    - Método de IC: Transformación logarítmica (Simel et al.)
+    - Método de IC: Transformación logarítmica con error estándar SE = sqrt((1 / VP) - (1 / total_enfermos) + (1 / FP) - (1 / total_sanos))
   - Razón de Verosimilitud Negativa (LR-)
     - Fórmula Puntual: (1 - Se) / Sp
-    - Método de IC: Transformación logarítmica (Simel et al.)
+    - Método de IC: Transformación logarítmica con error estándar SE = sqrt((1 / FN) - (1 / total_enfermos) + (1 / VN) - (1 / total_sanos))
   - Odds Ratio Diagnóstico (OR)
     - Fórmula Puntual: (VP * VN) / (FP * FN)
-    - Método de IC: Transformación logarítmica de Woolf
+    - Método de IC: Transformación logarítmica (Woolf / Logit) con error estándar SE = sqrt((1 / VP) + (1 / FP) + (1 / FN) + (1 / VN))
   - Índice de Youden (J)
     - Fórmula Puntual: Se + Sp - 1
-    - Método de IC: Estimación puntual (IC = NA)
+    - Método de IC: Combinación de límites de IC de Wilson (Sensibilidad_IC + Especificidad_IC - 1), acotado en [-1, 1]
     
 ## Validación de Argumentos y Casos Límite
 
