@@ -111,6 +111,22 @@ Por último, en el Índice de Youden no se calcula el intervalo de confianza (se
 
 ## Decisiones de implementación
 
+A partir de los datos introducidos para la formación de la tabla de contingencia 2x2, el parámetro clave es la prevalencia de tal forma que los datos deben reflejar el diseño del estudio. En un estudio de cohortes, se recluta a los sujetos sin saber si están enfermos, y la propia proporción de enfermos de la muestra se convierte en estimador de la prevalencia real. En cambio, en un estudio de casos y controles, la proporción de enfermos de la muestra es una decisión del diseño y no una característica de la población de estudio. En base a esta consideración, la introducción de la prevalencia en el uso del algoritmo es la que determina si el algoritmo puede inferir que se encuentra con los datos procedentes de un estudio de cohortes o de un estudio de casos y controles.
+
+La decisión principal se ajusta a este pseudo-código
+
+Si la **prevalencia no está informada como parámetro** de la función
+
+entonces se supone que los datos proceden de un diseño de cohortes y
+
+la proporción muestral de enfermos se utiliza como estimador de la prevalencia
+
+en caso contrario, **sí está informada la prevalencia como parámetro** de la función
+
+entonces se supone que los datos corresponden a un estudio de casos y controles con
+
+una prevalencia poblacional conocida.
+
 ## Pruebas realizadas
 
 HE COGIDO ESTO DE GRUPO1_COMPROBACION.R, IMAGINO QUE EN STATA ESTA IGUAL PERO NO LO HE MIRADO
