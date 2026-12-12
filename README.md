@@ -29,7 +29,7 @@ El proyecto forma parte de la **Práctica II de la asignatura Software para la G
 
 ---
 
-## Instalación
+## Instalación en R
 
 El paquete se puede instalar directamente desde GitHub en cualquier sesión limpia de RStudio sin necesidad de descargar fuentes manuales.
 
@@ -53,25 +53,83 @@ Para forzar la actualización a la última versión disponible en el repositorio
 remotes::install_github("LuciaRomera-2004/epimediologiadual", force = TRUE)
 ```
 
+## Instalación en Stata
+
+El comando `indicadores_diagnosticos` se puede instalar directamente desde GitHub mediante el sistema nativo de instalación de paquetes de red de Stata, sin necesidad de descargar manualmente los archivos fuente.
+
+#### Requisitos previos
+
+- Stata 16.0 o posterior.
+- Conexión a Internet.
+- No requiere paquetes estadísticos adicionales.
+
+#### Instalación desde GitHub
+
+Ejecutar en la ventana de comandos de Stata:
+
+```stata
+net install indicadores_diagnosticos, from("https://raw.githubusercontent.com/LuciaRomera-2004/epimediologiadual/master/stata")
+```
+
+
+#### Comprobación de la instalación
+
+```stata
+which indicadores_diagnosticos
+```
+
+#### Consulta de la documentación de ayuda
+
+```stata
+help indicadores_diagnosticos
+```
+
+#### Ejemplo de ejecución
+
+Una vez instalado, el comando puede utilizarse directamente, sin necesidad de cargar una base de datos ni ejecutar previamente otros archivos.
+
+```stata
+indicadores_diagnosticos 11 34 2 294
+```
+
+Los argumentos corresponden, respectivamente, a los verdaderos positivos (VP), falsos positivos (FP), falsos negativos (FN) y verdaderos negativos (VN) del caso clínico de referencia.
+
+
 ## Estructura del Repositorio
 
 epimediologiadual/
 
-├── DESCRIPTION                   # Metadatos del paquete y dependencias
 
-├── NAMESPACE                     # Exportación de funciones y manuales (roxygen2)
+## Estructura del Repositorio
 
-├── README.md                     # Documentación principal del repositorio
+El repositorio contiene las implementaciones de R y Stata, junto con sus respectivos archivos de instalación, documentación y configuración.
 
+```text
+epimediologiadual/
+│
+├── DESCRIPTION                     # Metadatos y dependencias del paquete R
+├── NAMESPACE                       # Exportación de funciones del paquete R
+├── README.md                       # Documentación principal del repositorio
+├── Memoria.md                      # Memoria del proyecto
+├── epimediologiadual.Rproj          # Archivo de proyecto de RStudio
+│
 ├── R/
-
-│   └── indicadores_diagnosticos.R # Función principal y validaciones
-
+│   └── indicadores_diagnosticos.R  # Función principal en R
+│
 ├── man/
+│   └── indicadores_diagnosticos.Rd # Documentación de ayuda en R
+│
+└── stata/
+    ├── indicadores_diagnosticos.ado   # Código fuente del comando de Stata
+    ├── indicadores_diagnosticos.sthlp # Documentación de ayuda en Stata
+    ├── indicadores_diagnosticos.pkg   # Descriptor del paquete de Stata
+    └── stata.toc                      # Índice de paquetes disponibles para Stata
+```
 
-│   └── indicadores_diagnosticos.Rd# Manual de ayuda (?indicadores_diagnosticos)
+La implementación en R se organiza siguiendo la estructura estándar de un paquete de R, mientras que la implementación en Stata utiliza el sistema nativo de distribución e instalación de paquetes de red.
 
-└── stata/                        # Código y comandos equivalentes para Stata
+Ambas implementaciones se encuentran alojadas en un único repositorio público de GitHub, permitiendo su instalación directa desde sus respectivos entornos estadísticos.
+
 
 ## Sintaxis y Parámetros
 
