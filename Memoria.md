@@ -125,11 +125,23 @@ La primera prueba es la prueba obligatoria encontrada en la práctica:
 indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294)
 ```
 
+
+                              Indicador Estimacion IC_Inf_95% IC_Sup_95%
+1                     Sensibilidad (Se)     0.8462     0.5777     0.9567
+2                    Especificidad (Sp)     0.8963     0.8586     0.9249
+3                                   VPP     0.2444     0.1424     0.3867
+4                                   VPN     0.9932     0.9757     0.9981
+5 Razón de verosimilitud positiva (LR+)     8.1629     5.5063    12.1011
+6 Razón de verosimilitud negativa (LR-)     0.1716     0.0479     0.6145
+7                       Odds Ratio (OR)    47.5588    10.1155   223.6026
+8                  Índice de Youden (J)     0.7425         NA         NA
+
 La segunda es una prueba sacada de un artículo científico, con la que podemos comprobar que los resultados son los correctos:
 
 ```r
 indicadores_diagnosticos(VP = 78, FP = 24, FN = 34, VN = 465)
 ```
+
 
 ## Comprobación de resultados
 
