@@ -84,25 +84,15 @@ Por otro lado, el método de Wilson también se emplea para obtener el intervalo
 
 Para los intervalos de confianza de las razones de verosimiltud tanto positivas como negativas se ha utilizado el método de IC logarítmico [3]. La elección de este método se basa en que la distribución de las razones de verosimilitud son asimétricas y, al transformar la distribución a escala logarítimca, la distribución tiende a ser más simétrica y aproximada a la normal. Tras esto, se calcula el error estándar y se vuelve a convertir a la escala original.
 
-$$
-\text{IC}_{95\%}(\text{LR}^-) =
-\left[
-\exp\left(\ln(\text{LR}^-) - z \cdot SE_{\log}\right),\;
-\exp\left(\ln(\text{LR}^-) + z \cdot SE_{\log}\right)
-\right]
-$$
+$$\text{IC}_{95\%}(\text{LR}^-) = \left[ \exp\left(\ln(\text{LR}^-) - z \cdot SE_{\log}\right),\; \exp\left(\ln(\text{LR}^-) + z \cdot SE_{\log}\right) \right]$$
 
 donde
 
-$$
-SE_{\log} = \sqrt{\frac{1}{FN} - \frac{1}{N_{\text{enfermos}}} + \frac{1}{VN} - \frac{1}{N_{\text{sanos}}}}
-$$
+$$SE_{\log} = \sqrt{\frac{1}{FN} - \frac{1}{N_{\text{enfermos}}} + \frac{1}{VN} - \frac{1}{N_{\text{sanos}}}}$$
 
 Respecto al intervalo de confianza de los Odds Ratio Diagnósticos, el método utilizado es el método de transformación logaítmica de Woolf. Este proceso es bastante parecido metódicamente al explicado para las razones de verosimilitud. Al ser la distribución del OR asimétrica, se transforma a su logaritmo natural, donde la distribución es aproximadamente normal, se calcula el error estándar en esa escala logarítmica y finalmente aplica la función exponencial (exp) para volver a la escala original. Se ha utilizado este método frente a otros por su simplicidad computacional y aplicación directa.
 
-$$
-IC_{95\%}(OR) = \left[ \exp\left(\log(OR) - z \cdot SE_{\log OR}\right),\ \exp\left(\log(OR) + z \cdot SE_{\log OR}\right) \right]
-$$
+$$IC_{95\%}(OR) = \left[ \exp\left(\log(OR) - z \cdot SE_{\log OR}\right),\ \exp\left(\log(OR) + z \cdot SE_{\log OR}\right) \right]$$
 
 donde $z$ es el valor crítico de la normal estándar para el nivel de confianza elegido ($z = 1{,}96$ para el 95%).
 
