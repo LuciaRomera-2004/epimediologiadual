@@ -18,7 +18,7 @@ Los resultados de las pruebas diagnósticas se presentan en forma de tabla (deno
 La nueva prueba tiene dos posibles resultados: positivo (+) o negativo (−). Los sujetos con la condición de interés se indican como estándar de referencia (+), y los sujetos sin la condición de interés se indican como estándar de referencia (−).
 
 | Prueba diagnóstica | Estándar de referencia: Condición presente (+) | Estándar de referencia: Condición ausente (−) |
-|:---|:--:|:--:|
+|:--------------------|:------------------------:|:------------------------:|
 | **+** | VP | FP |
 | **−** | FN | VN |
 | **Total** | VP+FN | FP+VN |
@@ -87,10 +87,10 @@ Por otro lado, el método de Wilson también se emplea para obtener el intervalo
 Para los intervalos de confianza de las razones de verosimiltud tanto positivas como negativas se ha utilizado el método de IC logarítmico [4]. La elección de este método se basa en que la distribución de las razones de verosimilitud son asimétricas y, al transformar la distribución a escala logarítmica, la distribución tiende a ser más simétrica y aproximada a la normal. Tras esto, se calcula el error estándar y se vuelve a convertir a la escala original.
 
 $$
-\text{IC}_{95\%}(\text{LR}^-) =
+\text{IC}_{1-\alpha}(\text{LR}^-) =
 \left[
-\exp\left(\ln(\text{LR}^-) - z \cdot SE_{\log}\right),
-\exp\left(\ln(\text{LR}^-) + z \cdot SE_{\log}\right)
+\exp\left(\ln(\text{LR}^-) - z_{1-\alpha/2} \cdot SE_{\log}\right),
+\exp\left(\ln(\text{LR}^-) + z_{1-\alpha/2} \cdot SE_{\log}\right)
 \right]
 $$
 
@@ -98,10 +98,11 @@ donde
 
 $$SE_{\log} = \sqrt{\frac{1}{FN} - \frac{1}{N_{\text{enfermos}}} + \frac{1}{VN} - \frac{1}{N_{\text{sanos}}}}$$
 
-Respecto al intervalo de confianza de los Odds Ratio Diagnósticos, el método utilizado es el método de transformación logaítmica de Woolf. Este proceso es bastante parecido metódicamente al explicado para las razones de verosimilitud. Al ser la distribución del OR asimétrica, se transforma a su logaritmo natural, donde la distribución es aproximadamente normal, se calcula el error estándar en esa escala logarítmica y finalmente aplica la función exponencial (exp) para volver a la escala original. Se ha utilizado este método frente a otros por su simplicidad computacional y aplicación directa.
+Respecto al intervalo de confianza de los Odds Ratio Diagnósticos, el método utilizado es el método de transformación logaítmica de Woolf. 
+Este proceso es bastante parecido metódicamente al explicado para las razones de verosimilitud. Al ser la distribución del OR asimétrica, se transforma a su logaritmo natural, donde la distribución es aproximadamente normal, se calcula el error estándar en esa escala logarítmica y finalmente aplica la función exponencial (exp) para volver a la escala original. Se ha utilizado este método frente a otros por su simplicidad computacional y aplicación directa.
 
 $$
-IC_{95\%}(OR) = \left[ \exp\left(\log(OR) - z \cdot SE_{\log OR}\right),\ \exp\left(\log(OR) + z \cdot SE_{\log OR}\right) \right]
+\text{IC}_{1-\alpha}(OR) = \left[ \exp\left(\log(OR) - z_{1-\alpha/2} \cdot SE_{\log OR}\right),\ \exp\left(\log(OR) + z_{1-\alpha/2} \cdot SE_{\log OR}\right) \right]
 $$
 
 donde $z$ es el valor crítico de la normal estándar para el nivel de confianza elegido ($z = 1{.}96$ para el 95%).
@@ -209,7 +210,7 @@ La primera prueba es la prueba obligatoria encontrada en la propia práctica
 Tabla de resultados entre R y Stata (IC 95%; VP = 11, FP = 34, FN = 2, VN = 294)
 
 | Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
-|:---|---:|---:|---:|---:|---:|---:|
+|:----------|----------:|----------:|----------:|----------:|----------:|----------:|
 | Sensibilidad (Se) | 0.8462 | 0.5777 | 0.9567 | 0.8462 | 0.5777 | 0.9567 |
 | Especificidad (Sp) | 0.8963 | 0.8586 | 0.9249 | 0.8963 | 0.8586 | 0.9249 |
 | VPP | 0.2444 | 0.1424 | 0.3867 | 0.2444 | 0.1424 | 0.3867 |
@@ -238,7 +239,7 @@ Los resultados obtenidos son los descritos en Hoyer, A., & Zapf, A. (2021) [1], 
 Tabla de resultados entre R y Stata (IC 95%; VP = 78, FP = 24, FN = 34, VN = 465)
 
 | Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
-|:---|---:|---:|---:|---:|---:|---:|
+|:----------|----------:|----------:|----------:|----------:|----------:|----------:|
 | Sensibilidad (Se) | 0.6964 | 0.6059 | 0.7739 | 0.6964 | 0.6059 | 0.7739 |
 | Especificidad (Sp) | 0.9509 | 0.9280 | 0.9668 | 0.9509 | 0.9280 | 0.9668 |
 | VPP | 0.7647 | 0.6737 | 0.8365 | 0.7647 | 0.6737 | 0.8365 |
@@ -267,7 +268,7 @@ La tercera prueba presenta un comportamiento diferente. En este caso, se introdu
 Tabla de resultados entre R y Stata (IC 95%; VP = 0, FP = 20, FN = 0, VN = 80)
 
 | Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
-|:---|---:|---:|---:|---:|---:|---:|
+|:----------|----------:|----------:|----------:|----------:|----------:|----------:|
 | Sensibilidad (Se) | — | — | — | — | — | — |
 | Especificidad (Sp) | 0.8000 | 0.7112 | 0.8666 | 0.8000 | 0.7112 | 0.8666 |
 | VPP | 0.0000 | 0.0000 | 0.1611 | 0.0000 | 0.0000 | 0.1611 |
@@ -292,7 +293,7 @@ indicadores_diagnosticos, vp(0) fp(20) fn(0) vn(80)
 Se hacen varias comprobaciones para evaluar el comportamiento del programa en los casos límite. Algunos de estos ejemplos son la falta de un parámetro de entrada, indicar un parámetro no válido (no numérico positivo) o indicar una prevalencia o un nivel de confianza incorrecta (valor menos que 0 o mayor que 1).
 
 | Comando en R | Resultado en R | Comando en Stata | Resultado en Stata |
-|:---|:---|:---|:---|
+|:-----------------|:------------------|:-----------------|:-----------------|
 | `indicadores_diagnosticos(VP = 5, FP = 17, FN = 10)` | Error: Se deben proporcionar los 4 recuentos de la tabla 2x2 (VP, FP, FN, VN). | `indicadores_diagnosticos, vp(5) fp(17) fn(10)` | option vn() required |
 | `indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, prevalencia = 2)` | Error: La prevalencia debe ser un valor numérico entre 0 y 1 (ejemplo: 0.05 para un 5%). | `indicadores_diagnosticos, vp(5) fp(34) fn(2) vn(294) prevalencia(2)` | Error: La prevalencia debe ser numerica y estar estrictamente entre 0 y 1. |
 | `indicadores_diagnosticos(VP = 11, FP = -34, FN = 2, VN = 294)` | Error: Los recuentos no pueden contener valores nulos (NA) ni números negativos. | `indicadores_diagnosticos, vp(11) fp(-34) fn(2) vn(294)` | Error: Los recuentos no pueden ser negativos. r(198); |
@@ -328,7 +329,7 @@ Por último, se hacen otras pruebas para demostrar el correcto funcionamiento de
 Tabla de resultados entre R y Stata (IC 95%; VP = 11, FP = 34, FN = 2, VN = 294, prevalencia = 0.2)
 
 | Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
-|:---|---:|---:|---:|---:|---:|---:|
+|:----------|----------:|----------:|----------:|----------:|----------:|----------:|
 | Sensibilidad (Se) | 0.8462 | 0.5777 | 0.9567 | 0.8462 | 0.5777 | 0.9567 |
 | Especificidad (Sp) | 0.8963 | 0.8586 | 0.9249 | 0.8963 | 0.8586 | 0.9249 |
 | VPP (ajustado por Bayes) | 0.6711 | 0.5053 | 0.7610 | 0.6711 | 0.5053 | 0.7610 |
@@ -355,7 +356,7 @@ indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294) prevalencia(0.2)
 Tabla de resultados entre R y Stata (IC 90%; VP = 11, FP = 34, FN = 2, VN = 294)
 
 | Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
-|:---|---:|---:|---:|---:|---:|---:|
+|:----------|----------:|----------:|----------:|----------:|----------:|----------:|
 | Sensibilidad (Se) | 0.8462 | 0.6253 | 0.9477 | 0.8462 | 0.6253 | 0.9477 |
 | Especificidad (Sp) | 0.8963 | 0.8653 | 0.9209 | 0.8963 | 0.8653 | 0.9209 |
 | VPP | 0.2444 | 0.1556 | 0.3623 | 0.2444 | 0.1556 | 0.3623 |
