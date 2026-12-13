@@ -8,7 +8,7 @@
 
 El proyecto forma parte de la **Práctica II de la asignatura Software para la Gestión de Bases de Datos (SGBD 2026/2027)** y proporciona una herramienta dual (R + Stata) reproducible, documentada e instalable directamente desde un repositorio público de GitHub.
 
-## Fundamentos estadísticos [1]
+## Fundamentos estadísticos [2]
 
 Una prueba diagnóstica clasifica a los sujetos en dos grupos, unos con prueba positiva que diagnostica enfermos y otros con prueba negativa que diagnostica como no enfermos. La prueba se considera válida cuando realiza esta clasificación con pocos errores, comparándola con una prueba de referencia o 'patrón oro' (gold standard) que es un criterio aceptado como medida válida de la enfermedad.
 
@@ -18,17 +18,17 @@ La nueva prueba tiene dos posibles resultados: positivo (+) o negativo (−). Lo
 
 | Prueba diagnóstica | Estándar de referencia: Condición presente (+) | Estándar de referencia: Condición ausente (−) |
 |:--------------------|:------------------------:|:------------------------:|
-| **+** | TP | FP |
-| **−** | FN | TN |
-| **Total** | TP+FN | FP+TN |
+| **+** | VP | FP |
+| **−** | FN | VN |
+| **Total** | VP+FN | FP+VN |
 
 Donde:
 
-- **TP** = número de sujetos con resultado verdadero positivo
+- **VP** = número de sujetos con resultado verdadero positivo
   - La prueba da **positivo (+)** y el sujeto **realmente tiene** la condición de interés (estándar de referencia `+`).
 - **FP** = número de sujetos con resultado falso positivo
   - La prueba da **positivo (+)**, pero el sujeto **no tiene** la condición de interés (estándar de referencia `−`).
-- **TN** = número de sujetos con resultado verdadero negativo
+- **VN** = número de sujetos con resultado verdadero negativo
   - La prueba da **negativo (−)** y el sujeto **realmente no tiene** la condición de interés (estándar de referencia `−`).
 - **FN** = número de sujetos con resultado falso negativo
   - La prueba da **negativo (−)**, pero el sujeto **sí tiene** la condición de interés (estándar de referencia `+`).
@@ -37,19 +37,19 @@ Donde:
 
 Una prueba diagnóstica es más válida cuanto menos errores (individuos FP y FN) obtenga. La capacidad diagnóstica de la prueba se evalúa con los índices de sensibilidad y especificidad, que son dos probabilidades condicionadas.
 
-- La Sensibilidad (Se) es la proporción de enfermos que presentan prueba positiva, es decir, proporción de TP en los enfermos `Se = TP/(TP+FN)`. Indica la capacidad de la prueba para detectar la enfermedad en sujetos enfermos.
+- La Sensibilidad (Se) es la proporción de enfermos que presentan prueba positiva, es decir, proporción de VP en los enfermos `Se = VP/(VP+FN)`. Indica la capacidad de la prueba para detectar la enfermedad en sujetos enfermos.
 
-- Su complementario 1-Sensibilidad (1-Se) es la proporción de enfermos con prueba negativa. Indica la proporción de FN en los enfermos `1-Se = FN/ (TP+FN)`.
+- Su complementario 1-Sensibilidad (1-Se) es la proporción de enfermos con prueba negativa. Indica la proporción de FN en los enfermos `1-Se = FN/ (VP+FN)`.
 
-- La Especificidad (Sp) es la proporción de no enfermos que presentan prueba negativa, o proporción de TN en los no enfermos `Sp = TN/(TN+FP)`. Indica la capacidad de la prueba para clasificar correctamente a un sujeto sano.
+- La Especificidad (Sp) es la proporción de no enfermos que presentan prueba negativa, o proporción de VN en los no enfermos `Sp = VN/(VN+FP)`. Indica la capacidad de la prueba para clasificar correctamente a un sujeto sano.
 
-- Su complementario 1- Especificidad (1-Sp) es la proporción de no enfermos con prueba positiva. Indica la proporción de FP en los no enfermos. `1-Sp = FP/(TN+FP)`
+- Su complementario 1- Especificidad (1-Sp) es la proporción de no enfermos con prueba positiva. Indica la proporción de FP en los no enfermos. `1-Sp = FP/(VN+FP)`
 
 ### Comportamiento de una prueba diagnóstica: valores predictivos
 
 Cuando una prueba diagnóstica se usa en diferentes contextos clínicos, es común que al conocer el resultado de la prueba (positiva o negativa), se desee conocer las posibilidades que tiene el sujeto de presentar o no la enfermedad. Para ello, es necesario conocer los valores predictivos de una prueba diagnóstica.
 
-- El valor predictivo positivo (VPP) es la proporción de enfermos en el total de resultados positivos `VPP = TP/(TP+FP)`. Indica la probabilidad de que una persona con un resultado positivo tenga en realidad la enfermedad.
+- El valor predictivo positivo (VPP) es la proporción de enfermos en el total de resultados positivos `VPP = VP/(VP+FP)`. Indica la probabilidad de que una persona con un resultado positivo tenga en realidad la enfermedad.
 
 - El valor predictivo negativo (VPN) es la proporción de no enfermos en el total de resultados negativos `VPN = VN/(VN+FN)`. Indica la probablidad de que una persona con un resultado negativo no tenga en realidad la enfermedad.
 
@@ -57,11 +57,11 @@ Cuando una prueba diagnóstica se usa en diferentes contextos clínicos, es com�
 
 ### Razones de verosimilitud
 
-Las razones de verosimilitud (Likelihood ratios, LR) para positivos (RVP) y para negativos (RVN) también valoran la validez o exactitud diagnóstica de una prueba, con la ventaja de relacionar en una sola medida la sensibilidad y la especificidad.
+Las razones de verosimilitud (Likelihood ratios, LR) para positivos (LR_pos) y para negativos (LR_neg) también valoran la validez o exactitud diagnóstica de una prueba, con la ventaja de relacionar en una sola medida la sensibilidad y la especificidad.
 
-- Razón de verosimilitud para positivos (RVP) o de un resultado positivo es la razón de proporciones de prueba positiva entre los enfermos y los no enfermos.
+- Razón de verosimilitud para positivos (LR_pos) o de un resultado positivo es la razón de proporciones de prueba positiva entre los enfermos y los no enfermos.
 
-- Razón de verosimilitud para negativos (RVN) o de un resultado negativo es la razón de proporciones de prueba negativa entre los enfermos y los no enfermos.
+- Razón de verosimilitud para negativos (LR_neg) o de un resultado negativo es la razón de proporciones de prueba negativa entre los enfermos y los no enfermos.
 
 ### Asociación diagnóstica: Odds ratio diagnóstico (DOR)
 
@@ -80,11 +80,17 @@ Para obtener los límites de los intervalos de confianza de los valores de sensi
 La fórmula para el cálculo de IC a través del método de Wilson es
 $$IC = \frac{\hat{p} + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}$$
 
-Por otro lado, el método de Wilson también se emplea para obtener el intervalo de confianza de los valores predictivos VPP y VPN en el caso de un estudio de cohortes. En el caso de un estudio de casos y controles, el intervalo de confianza se realiza a través de la propagación bayesana de los IC de la sensibilidad y especificidad [1]. En este último caso, sí que se comprueba que los límites inferior y superior del intervalo no sean menores que 0 o mayores que 1.
+Por otro lado, el método de Wilson también se emplea para obtener el intervalo de confianza de los valores predictivos VPP y VPN en el caso de un estudio de cohortes. En el caso de un estudio de casos y controles, el intervalo de confianza se realiza a través de la propagación bayesana de los IC de la sensibilidad y especificidad [3]. En este último caso, sí que se comprueba que los límites inferior y superior del intervalo no sean menores que 0 o mayores que 1.
 
-Para los intervalos de confianza de las razones de verosimiltud tanto positivas como negativas se ha utilizado el método de IC logarítmico [3]. La elección de este método se basa en que la distribución de las razones de verosimilitud son asimétricas y, al transformar la distribución a escala logarítimca, la distribución tiende a ser más simétrica y aproximada a la normal. Tras esto, se calcula el error estándar y se vuelve a convertir a la escala original.
+Para los intervalos de confianza de las razones de verosimiltud tanto positivas como negativas se ha utilizado el método de IC logarítmico [4]. La elección de este método se basa en que la distribución de las razones de verosimilitud son asimétricas y, al transformar la distribución a escala logarítimca, la distribución tiende a ser más simétrica y aproximada a la normal. Tras esto, se calcula el error estándar y se vuelve a convertir a la escala original.
 
-$$\text{IC}_{95\%}(\text{LR}^-) = \left[ \exp\left(\ln(\text{LR}^-) - z \cdot SE_{\log}\right),\; \exp\left(\ln(\text{LR}^-) + z \cdot SE_{\log}\right) \right]$$
+$$
+\text{IC}_{95\%}(\text{LR}^-) =
+\left[
+\exp\left(\ln(\text{LR}^-) - z \cdot SE_{\log}\right),
+\exp\left(\ln(\text{LR}^-) + z \cdot SE_{\log}\right)
+\right]
+$$
 
 donde
 
@@ -94,7 +100,7 @@ Respecto al intervalo de confianza de los Odds Ratio Diagnósticos, el método u
 
 $$IC_{95\%}(OR) = \left[ \exp\left(\log(OR) - z \cdot SE_{\log OR}\right),\ \exp\left(\log(OR) + z \cdot SE_{\log OR}\right) \right]$$
 
-donde $z$ es el valor crítico de la normal estándar para el nivel de confianza elegido ($z = 1{,}96$ para el 95%).
+donde $z$ es el valor crítico de la normal estándar para el nivel de confianza elegido ($z = 1{.}96$ para el 95%).
 
 Por último, en el Índice de Youden no se calcula el intervalo de confianza (se proporcionan valores NA tanto en el límite inferior como en el superior) al no especificarlo directamente en el enunciado. Además, dado que el Youden depende de sensibilidad y especificidad, su IC requiere propagar la incertidumbre conjunta de ambos parámetros, no combinar simplemente sus intervalos individuales.
 
@@ -131,29 +137,42 @@ La primera prueba es la prueba obligatoria encontrada en la práctica:
 indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294)
 ```
 
-
-                              Indicador Estimacion IC_Inf_95% IC_Sup_95%
-1                     Sensibilidad (Se)     0.8462     0.5777     0.9567
-2                    Especificidad (Sp)     0.8963     0.8586     0.9249
-3                                   VPP     0.2444     0.1424     0.3867
-4                                   VPN     0.9932     0.9757     0.9981
-5 Razón de verosimilitud positiva (LR+)     8.1629     5.5063    12.1011
-6 Razón de verosimilitud negativa (LR-)     0.1716     0.0479     0.6145
-7                       Odds Ratio (OR)    47.5588    10.1155   223.6026
-8                  Índice de Youden (J)     0.7425         NA         NA
-
 La segunda es una prueba sacada de un artículo científico, con la que podemos comprobar que los resultados son los correctos:
 
 ```r
 indicadores_diagnosticos(VP = 78, FP = 24, FN = 34, VN = 465)
 ```
 
+Los resultados obtenidos son los descritos en Hoyer, A., & Zapf, A. (2021) [1], quienes, al evaluar la capacidad diagnóstica de la HbA1c para detectar diabetes tipo 2, obtuvieron una sensibilidad del 69,6 % (IC del 95 %: 60,5–77,4 %) y una especificidad del 95,1 % (IC del 95 %: 92,8–96,7 %). Asimismo, los valores predictivos positivo y negativo fueron del 76,5 % (IC del 95 %: 67,3–83,7 %) y del 93,2 % (IC del 95 %: 90,6–95,1 %), respectivamente.
+
+La tercera prueba presenta un comportamiento diferente. En este caso, se introducen valores de entrada iguales a 0, que son válidos, pero que provocan divisiones por cero al calcular determinadas métricas. Como consecuencia, el programa devuelve valores `NA` tanto para las estimaciones puntuales como para los límites de sus correspondientes intervalos de confianza.
+
+```r
+indicadores_diagnosticos(VP = 0, FP = 20, FN = 0, VN = 80)
+```
+
+Además, se hacen varias comprobaciones para evaluar el comportamiento del programa en los casos límite. Algunos de estos ejemplos son la falta de un parámetro de entrada, indicar un parámetro no válido (no numérico positivo) o indicar una prevalencia o un nivel de confianza incorrecta (valor menos que 0 o mayor que 1).
+
+```r
+indicadores_diagnosticos(VP = 5, FP = 17, FN = 10)
+indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, prevalencia=2)
+indicadores_diagnosticos(VP = 11, FP = -34, FN = 2, VN = 294)
+indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, conf_level=90)
+indicadores_diagnosticos(VP = "rojo", FP = 20, FN = 5, VN = 80)
+```
+
+Por último, se hacen otras pruebas para demostrar el correcto funcionamiento del programa al insertar los parámetros opcionales. Estos parámetros pueden ser la prevalencia (si estamos ante un estudio de casos y controles) o un nivel de confianza distinto al 5% (parámetro por defecto).
+
+```r
+indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, prevalencia=0.2)
+indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, conf_level=0.90)
+```
 
 ## Comprobación de resultados
 
 ## Referencias externas para la validación de resultados
 
-Prueba del artículo: Hoyer, A., & Zapf, A. (2021). Studies for the evaluation of diagnostic tests: part 28 of a series on evaluation of scientific publications. Deutsches Ärzteblatt International, 118(33-34), 555.
+Prueba del artículo: [1] Hoyer, A., & Zapf, A. (2021). Studies for the evaluation of diagnostic tests: part 28 of a series on evaluation of scientific publications. Deutsches Ärzteblatt International, 118(33-34), 555.
 
 ## Incidencias técnicas
 
@@ -173,8 +192,8 @@ Para coordinar el desarrollo se utilizó GitHub como repositorio remoto comparti
 
 ## Referencias para la redacción de la memoria
 
-[1] Pepe, M. S. (2003). The statistical evaluation of medical tests for classification and prediction. Oxford university press.
+[2] Pepe, M. S. (2003). The statistical evaluation of medical tests for classification and prediction. Oxford university press.
 
-[2] Brown, L. D., Cai, T. T., & DasGupta, A. (2001). Interval estimation for a binomial proportion. Statistical science, 101-117.
+[3] Brown, L. D., Cai, T. T., & DasGupta, A. (2001). Interval estimation for a binomial proportion. Statistical science, 101-117.
 
-[3] Simel, D. L., Samsa, G. P., & Matchar, D. B. (1991). Likelihood ratios with confidence: sample size estimation for diagnostic test studies. Journal of clinical epidemiology, 44(8), 763-770.
+[4] Simel, D. L., Samsa, G. P., & Matchar, D. B. (1991). Likelihood ratios with confidence: sample size estimation for diagnostic test studies. Journal of clinical epidemiology, 44(8), 763-770.
