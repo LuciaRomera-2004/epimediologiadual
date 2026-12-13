@@ -8,7 +8,7 @@
 
 El proyecto forma parte de la **Práctica II de la asignatura Software para la Gestión de Bases de Datos (SGBD 2026/2027)** y proporciona una herramienta dual (R + Stata) reproducible, documentada e instalable directamente desde un repositorio público de GitHub.
 
-## Fundamentos estadísticos 
+## Fundamentos estadísticos
 
 Una prueba diagnóstica clasifica a los sujetos en dos grupos, unos con prueba positiva que diagnostica enfermos y otros con prueba negativa que diagnostica como no enfermos. La prueba se considera válida cuando realiza esta clasificación con pocos errores, comparándola con una prueba de referencia o 'patrón oro' (gold standard) que es un criterio aceptado como medida válida de la enfermedad.
 
@@ -17,7 +17,7 @@ Los resultados de las pruebas diagnósticas se presentan en forma de tabla (deno
 La nueva prueba tiene dos posibles resultados: positivo (+) o negativo (−). Los sujetos con la condición de interés se indican como estándar de referencia (+), y los sujetos sin la condición de interés se indican como estándar de referencia (−).
 
 | Prueba diagnóstica | Estándar de referencia: Condición presente (+) | Estándar de referencia: Condición ausente (−) |
-|:--------------------|:------------------------:|:------------------------:|
+|:---|:--:|:--:|
 | **+** | VP | FP |
 | **−** | FN | VN |
 | **Total** | VP+FN | FP+VN |
@@ -193,35 +193,104 @@ en caso contrario, sí está informada la prevalencia como parámetro de la func
     una prevalencia poblacional conocida.
 ```
 
-## Pruebas realizadas
+## Pruebas realizadas y resultados obtenidos en R y Stata
 
-HE COGIDO ESTO DE GRUPO1_COMPROBACION.R, IMAGINO QUE EN STATA ESTA IGUAL PERO NO LO HE MIRADO
+Se han generado diferentes pruebas y comparado los resultados bajo ambas implementaciones, R y Stata y contrastado con un artículo científico con resultados publicados.
 
-En ambas implementaciones se han realizado varias pruebas para comprobar que los métodos estadísticos utilizados son correctos y válidos.
+### Resultados con tabla dada por la práctica
 
-NOTA: Se adjunta el código de cada prueba implementado en R.
+La primera prueba es la prueba obligatoria encontrada en la propia práctica
 
-La primera prueba es la prueba obligatoria encontrada en la práctica:
+Tabla de resultados entre R y Stata (IC 95%; VP = 11, FP = 34, FN = 2, VN = 294)
+
+| Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
+|:---|---:|---:|---:|---:|---:|---:|
+| Sensibilidad (Se) | 0.8462 | 0.5777 | 0.9567 | 0.8462 | 0.5777 | 0.9567 |
+| Especificidad (Sp) | 0.8963 | 0.8586 | 0.9249 | 0.8963 | 0.8586 | 0.9249 |
+| VPP | 0.2444 | 0.1424 | 0.3867 | 0.2444 | 0.1424 | 0.3867 |
+| VPN | 0.9932 | 0.9757 | 0.9981 | 0.9932 | 0.9757 | 0.9981 |
+| Razón de verosimilitud positiva (LR+) | 8.1629 | 5.5063 | 12.1011 | 8.1629 | 5.5063 | 12.1011 |
+| Razón de verosimilitud negativa (LR−) | 0.1716 | 0.0479 | 0.6145 | 0.1716 | 0.0479 | 0.6145 |
+| Odds ratio (OR) | 47.5588 | 10.1155 | 223.6026 | 47.5588 | 10.1155 | 223.6026 |
+| Índice de Youden (J) | 0.7425 | — | — | 0.7425 | — | — |
+
+Ejecución en R
 
 ``` r
 indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294)
 ```
 
-La segunda es una prueba sacada de un artículo científico, con la que podemos comprobar que los resultados son los correctos:
+Ejecución en Stata
+
+``` stata
+ indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294)
+```
+
+### Resultados según artículo Studies for the evaluation of diagnotic tests
+
+Los resultados obtenidos son los descritos en Hoyer, A., & Zapf, A. (2021) [1], quienes, al evaluar la capacidad diagnóstica de la HbA1c para detectar diabetes tipo 2, obtuvieron una sensibilidad del 69,6 % (IC del 95 %: 60,5–77,4 %) y una especificidad del 95,1 % (IC del 95 %: 92,8–96,7 %). Asimismo, los valores predictivos positivo y negativo fueron del 76,5 % (IC del 95 %: 67,3–83,7 %) y del 93,2 % (IC del 95 %: 90,6–95,1 %), respectivamente. Esta segunda prueba permite comprobar que los resultados coinciden con los esperados.
+
+| Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
+|:---|---:|---:|---:|---:|---:|---:|
+| Sensibilidad (Se) | 0.6964 | 0.6059 | 0.7739 | 0.6964 | 0.6059 | 0.7739 |
+| Especificidad (Sp) | 0.9509 | 0.9280 | 0.9668 | 0.9509 | 0.9280 | 0.9668 |
+| VPP | 0.7647 | 0.6737 | 0.8365 | 0.7647 | 0.6737 | 0.8365 |
+| VPN | 0.9319 | 0.9063 | 0.9508 | 0.9319 | 0.9063 | 0.9508 |
+| Razón de verosimilitud positiva (LR+) | 14.1897 | 9.4279 | 21.3567 | 14.1897 | 9.4279 | 21.3567 |
+| Razón de verosimilitud negativa (LR−) | 0.3192 | 0.2410 | 0.4229 | 0.3192 | 0.2410 | 0.4229 |
+| Odds ratio (OR) | 44.4485 | 25.0129 | 78.9861 | 44.4485 | 25.0129 | 78.9861 |
+| Índice de Youden (J) | 0.6473 | — | — | 0.6473 | — | — |
+
+Ejecución en R
 
 ``` r
 indicadores_diagnosticos(VP = 78, FP = 24, FN = 34, VN = 465)
 ```
 
-Los resultados obtenidos son los descritos en Hoyer, A., & Zapf, A. (2021) [1], quienes, al evaluar la capacidad diagnóstica de la HbA1c para detectar diabetes tipo 2, obtuvieron una sensibilidad del 69,6 % (IC del 95 %: 60,5–77,4 %) y una especificidad del 95,1 % (IC del 95 %: 92,8–96,7 %). Asimismo, los valores predictivos positivo y negativo fueron del 76,5 % (IC del 95 %: 67,3–83,7 %) y del 93,2 % (IC del 95 %: 90,6–95,1 %), respectivamente.
+Ejecución en Stata
+
+``` stata
+ indicadores_diagnosticos, vp(78) fp(24) fn(34) vn(465)
+```
+
+### Resultados con valores de frecuencia o conteo 0
 
 La tercera prueba presenta un comportamiento diferente. En este caso, se introducen valores de entrada iguales a 0, que son válidos, pero que provocan divisiones por cero al calcular determinadas métricas. Como consecuencia, el programa devuelve valores `NA` tanto para las estimaciones puntuales como para los límites de sus correspondientes intervalos de confianza.
+
+| Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
+|:---|---:|---:|---:|---:|---:|---:|
+| Sensibilidad (Se) | — | — | — | — | — | — |
+| Especificidad (Sp) | 0.8000 | 0.7112 | 0.8666 | 0.8000 | 0.7112 | 0.8666 |
+| VPP | 0.0000 | 0.0000 | 0.1611 | 0.0000 | 0.0000 | 0.1611 |
+| VPN | 1.0000 | 0.9542 | 1.0000 | 1.0000 | 0.9542 | 1.0000 |
+| Razón de verosimilitud positiva (LR+) | — | — | — | — | — | — |
+| Razón de verosimilitud negativa (LR−) | — | — | — | — | — | — |
+| Odds ratio (OR) | — | — | — | — | — | — |
+| Índice de Youden (J) | — | — | — | — | — | — |
+
+Ejecución en R
 
 ``` r
 indicadores_diagnosticos(VP = 0, FP = 20, FN = 0, VN = 80)
 ```
 
-Además, se hacen varias comprobaciones para evaluar el comportamiento del programa en los casos límite. Algunos de estos ejemplos son la falta de un parámetro de entrada, indicar un parámetro no válido (no numérico positivo) o indicar una prevalencia o un nivel de confianza incorrecta (valor menos que 0 o mayor que 1).
+``` stata
+indicadores_diagnosticos, vp(0) fp(20) fn(0) vn(80)
+```
+
+### Resultados con validación de parámetros
+
+Se hacen varias comprobaciones para evaluar el comportamiento del programa en los casos límite. Algunos de estos ejemplos son la falta de un parámetro de entrada, indicar un parámetro no válido (no numérico positivo) o indicar una prevalencia o un nivel de confianza incorrecta (valor menos que 0 o mayor que 1).
+
+| Comando en R | Resultado en R | Comando en Stata | Resultado en Stata |
+|:---|:---|:---|:---|
+| `indicadores_diagnosticos(VP = 5, FP = 17, FN = 10)` | Error: Se deben proporcionar los 4 recuentos de la tabla 2x2 (VP, FP, FN, VN). | `indicadores_diagnosticos, vp(5) fp(17) fn(10)` | option vn() required |
+| `indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, prevalencia = 2)` | Error: La prevalencia debe ser un valor numérico entre 0 y 1 (ejemplo: 0.05 para un 5%). | `indicadores_diagnosticos, vp(5) fp(34) fn(2) vn(294) prevalencia(2)` | Error: La prevalencia debe ser numerica y estar estrictamente entre 0 y 1. |
+| `indicadores_diagnosticos(VP = 11, FP = -34, FN = 2, VN = 294)` | Error: Los recuentos no pueden contener valores nulos (NA) ni números negativos. | `indicadores_diagnosticos, vp(11) fp(-34) fn(2) vn(294)` | Error: Los recuentos no pueden ser negativos. r(198); |
+| `indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, conf_level = 90)` | Error: El nivel de confianza (conf_level) debe ser un valor numérico entre 0 y 1 (ejemplo: 0.95 para un 95%). | `indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294) conf_level(90)` | Error: El nivel de confianza debe estar entre 0 y 1. |
+| `indicadores_diagnosticos(VP = "rojo", FP = 20, FN = 5, VN = 80)` | Error: Todos los argumentos (VP, FP, FN, VN) deben ser valores numéricos individuales. | `indicadores_diagnosticos, vp("rojo") fp(20) fn(5) vn(80)` | option vp() invalid |
+
+Ejecución en R
 
 ``` r
 indicadores_diagnosticos(VP = 5, FP = 17, FN = 10)
@@ -231,14 +300,69 @@ indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, conf_level=90)
 indicadores_diagnosticos(VP = "rojo", FP = 20, FN = 5, VN = 80)
 ```
 
+Ejecución en Stata
+
+``` stata
+indicadores_diagnosticos, vp(5) fp(17) fn(10)
+indicadores_diagnosticos, vp(5) fp(34) fn(2) vn(294) prevalencia(2)
+indicadores_diagnosticos, vp(11) fp(-34) fn(2) vn(294)
+indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294) conf_level(90)
+indicadores_diagnosticos, vp("rojo") fp(20) fn(5) vn(80)
+```
+
+### Resultados con uso de parámetros opcionales
+
 Por último, se hacen otras pruebas para demostrar el correcto funcionamiento del programa al insertar los parámetros opcionales. Estos parámetros pueden ser la prevalencia (si estamos ante un estudio de casos y controles) o un nivel de confianza distinto al 5% (parámetro por defecto).
+
+#### Prevalencia de 20%
+
+| Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
+|:---|---:|---:|---:|---:|---:|---:|
+| Sensibilidad (Se) | 0.8462 | 0.5777 | 0.9567 | 0.8462 | 0.5777 | 0.9567 |
+| Especificidad (Sp) | 0.8963 | 0.8586 | 0.9249 | 0.8963 | 0.8586 | 0.9249 |
+| VPP (ajustado por Bayes) | 0.6711 | 0.5053 | 0.7610 | 0.6711 | 0.5053 | 0.7610 |
+| VPN (ajustado por Bayes) | 0.9589 | 0.8905 | 0.9884 | 0.9589 | 0.8905 | 0.9884 |
+| Razón de verosimilitud positiva (LR+) | 8.1629 | 5.5063 | 12.1011 | 8.1629 | 5.5063 | 12.1011 |
+| Razón de verosimilitud negativa (LR−) | 0.1716 | 0.0479 | 0.6145 | 0.1716 | 0.0479 | 0.6145 |
+| Odds ratio (OR) | 47.5588 | 10.1155 | 223.6026 | 47.5588 | 10.1155 | 223.6026 |
+| Índice de Youden (J) | 0.7425 | — | — | 0.7425 | — | — |
+
+Ejecución en R
 
 ``` r
 indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, prevalencia=0.2)
+```
+
+Ejecución en Stata
+
+``` stata
+indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294) prevalencia(0.2)
+```
+
+#### IC al 90%
+
+| Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
+|:---|---:|---:|---:|---:|---:|---:|
+| Sensibilidad (Se) | 0.8462 | 0.6253 | 0.9477 | 0.8462 | 0.6253 | 0.9477 |
+| Especificidad (Sp) | 0.8963 | 0.8653 | 0.9209 | 0.8963 | 0.8653 | 0.9209 |
+| VPP | 0.2444 | 0.1556 | 0.3623 | 0.2444 | 0.1556 | 0.3623 |
+| VPN | 0.9932 | 0.9798 | 0.9978 | 0.9932 | 0.9798 | 0.9978 |
+| Razón de verosimilitud positiva (LR+) | 8.1629 | 5.8661 | 11.3589 | 8.1629 | 5.8661 | 11.3589 |
+| Razón de verosimilitud negativa (LR−) | 0.1716 | 0.0589 | 0.5006 | 0.1716 | 0.0589 | 0.5006 |
+| Odds ratio (OR) | 47.5588 | 12.9737 | 174.3402 | 47.5588 | 12.9737 | 174.3402 |
+| Índice de Youden (J) | 0.7425 | — | — | 0.7425 | — | — |
+
+Ejecución en R
+
+``` r
 indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, conf_level=0.90)
 ```
 
-## Comprobación de resultados
+Ejecución en Stata
+
+``` stata
+indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294) conf_level(0.90)
+```
 
 ## Referencias externas para la validación de resultados
 
