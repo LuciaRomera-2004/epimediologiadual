@@ -1,5 +1,6 @@
 ---
----
+title: "Memoria epimediologiadual"
+output: html_document
 ---
 
 # Memoria epimediologiadual
@@ -77,11 +78,13 @@ La fórmula es `J = Se + Sp -1`, ofreciendo un resultado ideal cuando J = 1 como
 
 Para obtener los límites de los intervalos de confianza de los valores de sensibilidad (Se) y especificidad (Sp) se utiliza el método de Wilson, método para construir IC a partir de la distribución binomial. Se ha elegido este método porque suele tener mejores resultados con muestras pequeñas [2].
 
-La fórmula para el cálculo de IC a través del método de Wilson es $$IC = \frac{\hat{p} + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}$$
+La fórmula para el cálculo de IC a través del método de Wilson es
+
+$$IC = \frac{\hat{p} + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}$$
 
 Por otro lado, el método de Wilson también se emplea para obtener el intervalo de confianza de los valores predictivos VPP y VPN en el caso de un estudio de cohortes. En el caso de un estudio de casos y controles, el intervalo de confianza se realiza a través de la propagación bayesana de los IC de la sensibilidad y especificidad [3]. En este último caso, sí que se comprueba que los límites inferior y superior del intervalo no sean menores que 0 o mayores que 1.
 
-Para los intervalos de confianza de las razones de verosimiltud tanto positivas como negativas se ha utilizado el método de IC logarítmico [4]. La elección de este método se basa en que la distribución de las razones de verosimilitud son asimétricas y, al transformar la distribución a escala logarítimca, la distribución tiende a ser más simétrica y aproximada a la normal. Tras esto, se calcula el error estándar y se vuelve a convertir a la escala original.
+Para los intervalos de confianza de las razones de verosimiltud tanto positivas como negativas se ha utilizado el método de IC logarítmico [4]. La elección de este método se basa en que la distribución de las razones de verosimilitud son asimétricas y, al transformar la distribución a escala logarítmica, la distribución tiende a ser más simétrica y aproximada a la normal. Tras esto, se calcula el error estándar y se vuelve a convertir a la escala original.
 
 $$
 \text{IC}_{95\%}(\text{LR}^-) =
@@ -97,7 +100,9 @@ $$SE_{\log} = \sqrt{\frac{1}{FN} - \frac{1}{N_{\text{enfermos}}} + \frac{1}{VN} 
 
 Respecto al intervalo de confianza de los Odds Ratio Diagnósticos, el método utilizado es el método de transformación logaítmica de Woolf. Este proceso es bastante parecido metódicamente al explicado para las razones de verosimilitud. Al ser la distribución del OR asimétrica, se transforma a su logaritmo natural, donde la distribución es aproximadamente normal, se calcula el error estándar en esa escala logarítmica y finalmente aplica la función exponencial (exp) para volver a la escala original. Se ha utilizado este método frente a otros por su simplicidad computacional y aplicación directa.
 
-$$IC_{95\%}(OR) = \left[ \exp\left(\log(OR) - z \cdot SE_{\log OR}\right),\ \exp\left(\log(OR) + z \cdot SE_{\log OR}\right) \right]$$
+$$
+IC_{95\%}(OR) = \left[ \exp\left(\log(OR) - z \cdot SE_{\log OR}\right),\ \exp\left(\log(OR) + z \cdot SE_{\log OR}\right) \right]
+$$
 
 donde $z$ es el valor crítico de la normal estándar para el nivel de confianza elegido ($z = 1{.}96$ para el 95%).
 
@@ -167,7 +172,7 @@ Este control comprueba que VP, FP, FN y VN pueden representar las frecuencias ab
 
 ### Decisión de implementación.
 
-#### Interpretacion del parámetro de prevalencia
+#### Interpretación del parámetro de prevalencia
 
 El parámetro clave para interpretar la tabla de contingencia 2×2 es la prevalencia, porque los datos introducidos reflejan el diseño del estudio del que proceden.
 
@@ -226,9 +231,11 @@ Ejecución en Stata
  indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294)
 ```
 
-### Resultados según artículo Studies for the evaluation of diagnotic tests
+### Resultados según artículo Studies for the evaluation of diagnostic tests
 
 Los resultados obtenidos son los descritos en Hoyer, A., & Zapf, A. (2021) [1], quienes, al evaluar la capacidad diagnóstica de la HbA1c para detectar diabetes tipo 2, obtuvieron una sensibilidad del 69,6 % (IC del 95 %: 60,5–77,4 %) y una especificidad del 95,1 % (IC del 95 %: 92,8–96,7 %). Asimismo, los valores predictivos positivo y negativo fueron del 76,5 % (IC del 95 %: 67,3–83,7 %) y del 93,2 % (IC del 95 %: 90,6–95,1 %), respectivamente. Esta segunda prueba permite comprobar que los resultados coinciden con los esperados.
+
+Tabla de resultados entre R y Stata (IC 95%; VP = 78, FP = 24, FN = 34, VN = 465)
 
 | Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
 |:---|---:|---:|---:|---:|---:|---:|
@@ -256,6 +263,8 @@ Ejecución en Stata
 ### Resultados con valores de frecuencia o conteo 0
 
 La tercera prueba presenta un comportamiento diferente. En este caso, se introducen valores de entrada iguales a 0, que son válidos, pero que provocan divisiones por cero al calcular determinadas métricas. Como consecuencia, el programa devuelve valores `NA` tanto para las estimaciones puntuales como para los límites de sus correspondientes intervalos de confianza.
+
+Tabla de resultados entre R y Stata (IC 95%; VP = 0, FP = 20, FN = 0, VN = 80)
 
 | Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
 |:---|---:|---:|---:|---:|---:|---:|
@@ -312,9 +321,11 @@ indicadores_diagnosticos, vp("rojo") fp(20) fn(5) vn(80)
 
 ### Resultados con uso de parámetros opcionales
 
-Por último, se hacen otras pruebas para demostrar el correcto funcionamiento del programa al insertar los parámetros opcionales. Estos parámetros pueden ser la prevalencia (si estamos ante un estudio de casos y controles) o un nivel de confianza distinto al 5% (parámetro por defecto).
+Por último, se hacen otras pruebas para demostrar el correcto funcionamiento del programa al insertar los parámetros opcionales. Estos parámetros pueden ser la prevalencia (si estamos ante un estudio de casos y controles) o un nivel de confianza distinto al 95% (parámetro por defecto).
 
 #### Prevalencia de 20%
+
+Tabla de resultados entre R y Stata (IC 95%; VP = 11, FP = 34, FN = 2, VN = 294, prevalencia = 0.2)
 
 | Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
 |:---|---:|---:|---:|---:|---:|---:|
@@ -340,6 +351,8 @@ indicadores_diagnosticos, vp(11) fp(34) fn(2) vn(294) prevalencia(0.2)
 ```
 
 #### IC al 90%
+
+Tabla de resultados entre R y Stata (IC 90%; VP = 11, FP = 34, FN = 2, VN = 294)
 
 | Indicador | Estimación (R) | IC inf (R) | IC sup (R) | Estimación (Stata) | IC inf (Stata) | IC sup (Stata) |
 |:---|---:|---:|---:|---:|---:|---:|
