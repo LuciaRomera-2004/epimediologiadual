@@ -8,7 +8,7 @@
 
 El proyecto forma parte de la **Práctica II de la asignatura Software para la Gestión de Bases de Datos (SGBD 2026/2027)** y proporciona una herramienta dual (R + Stata) reproducible, documentada e instalable directamente desde un repositorio público de GitHub.
 
-## Fundamentos estadísticos [2]
+## Fundamentos estadísticos 
 
 Una prueba diagnóstica clasifica a los sujetos en dos grupos, unos con prueba positiva que diagnostica enfermos y otros con prueba negativa que diagnostica como no enfermos. La prueba se considera válida cuando realiza esta clasificación con pocos errores, comparándola con una prueba de referencia o 'patrón oro' (gold standard) que es un criterio aceptado como medida válida de la enfermedad.
 
@@ -77,8 +77,7 @@ La fórmula es `J = Se + Sp -1`, ofreciendo un resultado ideal cuando J = 1 como
 
 Para obtener los límites de los intervalos de confianza de los valores de sensibilidad (Se) y especificidad (Sp) se utiliza el método de Wilson, método para construir IC a partir de la distribución binomial. Se ha elegido este método porque suele tener mejores resultados con muestras pequeñas [2].
 
-La fórmula para el cálculo de IC a través del método de Wilson es
-$$IC = \frac{\hat{p} + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}$$
+La fórmula para el cálculo de IC a través del método de Wilson es $$IC = \frac{\hat{p} + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}$$
 
 Por otro lado, el método de Wilson también se emplea para obtener el intervalo de confianza de los valores predictivos VPP y VPN en el caso de un estudio de cohortes. En el caso de un estudio de casos y controles, el intervalo de confianza se realiza a través de la propagación bayesana de los IC de la sensibilidad y especificidad [3]. En este último caso, sí que se comprueba que los límites inferior y superior del intervalo no sean menores que 0 o mayores que 1.
 
@@ -104,24 +103,95 @@ donde $z$ es el valor crítico de la normal estándar para el nivel de confianza
 
 Por último, en el Índice de Youden no se calcula el intervalo de confianza (se proporcionan valores NA tanto en el límite inferior como en el superior) al no especificarlo directamente en el enunciado. Además, dado que el Youden depende de sensibilidad y especificidad, su IC requiere propagar la incertidumbre conjunta de ambos parámetros, no combinar simplemente sus intervalos individuales.
 
+## Validación de argumentos y decisiones de implementación
 
-## Decisiones de implementación
+### Mecanismos de validación de los argumentos
 
-A partir de los datos introducidos para la formación de la tabla de contingencia 2x2, el parámetro clave es la prevalencia de tal forma que los datos deben reflejar el diseño del estudio. En un estudio de cohortes, se recluta a los sujetos sin saber si están enfermos, y la propia proporción de enfermos de la muestra se convierte en estimador de la prevalencia real. En cambio, en un estudio de casos y controles, la proporción de enfermos de la muestra es una decisión del diseño y no una característica de la población de estudio. En base a esta consideración, la introducción de la prevalencia en el uso del algoritmo es la que determina si el algoritmo puede inferir que se encuentra con los datos procedentes de un estudio de cohortes o de un estudio de casos y controles.
+Antes de calcular cualquier indicador, la función desarrollada indicadores_diagnosticos() aplica dos controles: uno sobre los **argumentos obligatorios**, es decir, los cuatro recuentos de la tabla 2×2 , y otro sobre los **argumentos opcionales** (prevalencia y conf_level).
 
-La decisión principal se ajusta a este pseudo-código
+Los dos controles siguen la misma estrategia: detenerse en cuanto se detecta un error. Si una entrada no es válida, la ejecución se detiene con **stop**() y un mensaje que empieza por Error: y explica qué falla. Así se evita que una entrada inválida dé un resultado numérico aparentemente correcto o que el error aparezca más adelante como un fallo interno de R.
 
-Si la **prevalencia no está informada como parámetro** de la función
+#### Control 1: los recuentos de la tabla 2×2
 
-entonces se supone que los datos proceden de un diseño de cohortes y
+Este control comprueba que VP, FP, FN y VN pueden representar las frecuencias absolutas de una tabla de contingencia. Las comprobaciones se hacen en un orden fijo, de modo que cada una puede dar por correctas las anteriores.
 
-la proporción muestral de enfermos se utiliza como estimador de la prevalencia
+**1.1. Que estén los cuatro recuentos.** Con missing() se comprueba que se han indicado los cuatro argumentos.
 
-en caso contrario, **sí está informada la prevalencia como parámetro** de la función
+- Justificación estadística: una tabla 2×2 tiene cuatro celdas independientes. Sin totales marginales conocidos (totales bien por filas, o bien por columnas), ninguna se puede deducir de las demás, así que sin las cuatro no se puede estimar ningún indicador.
 
-entonces se supone que los datos corresponden a un estudio de casos y controles con
+- Justificación computacional: en R, un argumento sin valor por defecto solo da error cuando se usa. Comprobarlo al principio evita que el fallo aparezca más adelante, en mitad de un cálculo, con un mensaje que no explica la causa.
 
-una prevalencia poblacional conocida.
+**1.2. Que sean numéricos.** Los recuentos se agrupan en un vector y se comprueba que son numéricos.
+
+- Justificación estadística: un recuento es una frecuencia de observaciones. Un valor de texto como "11" indica que los datos no se han preparado correctamente (por ejemplo, que se han leído de un fichero sin convertirlos), y no debe interpretarse como un número.
+
+- Justificación computacional: la función rechaza el texto en lugar de convertirlo. Hacer la conversión ocultaría el problema y supondría decidir por el usuario cómo interpretar un dato que no ha llegado en el formato esperado. Los enteros de R (11L) son numéricos y se aceptan.
+
+**1.3. Que no falten valores ni haya negativos.** Se rechazan los valores NA y los negativos.
+
+- Justificación estadística: una celda con valor desconocido deja la tabla incompleta. Decidir qué hacer con ella (excluirla, imputarla…) corresponde al análisis previo, no a esta función. Un recuento negativo no tiene sentido, porque una frecuencia absoluta como mínimo vale 0.
+
+- Justificación computacional: is.na() también detecta NaN, así que la misma comprobación cubre los valores perdidos y los resultados de operaciones indefinidas (por ejemplo, 0/0 al construir la tabla). Además, se comprueba antes que la condición de no negatividad: si no se hiciera así, la comparación NA \< 0 devolvería NA y if() fallaría con un error interno.
+
+**1.4. Que sean enteros.** Se comprueba que el resto de dividir cada recuento entre 1 (%% 1) es 0.
+
+- Justificación estadística: las celdas muestran frecuencias absolutas, así que deben ser números enteros. Un valor como 2,5 suele indicar que se ha pasado una proporción, un porcentaje o una media en lugar de un recuento. Si se aceptara, los intervalos de Wilson, que se basan en la distribución binomial y por tanto en un número entero de éxitos sobre n ensayos, se calcularían sobre una base que no tiene sentido.
+
+- Justificación computacional: %% 1 funciona igual con los enteros de R y con los números decimales (double). Esta comprobación va después de la de tipo numérico porque %% no se puede aplicar a texto.
+
+**1.5. Que la tabla no esté vacía (N \> 0).**
+
+- Justificación estadística: sin observaciones no se puede estimar ningún indicador.
+
+- Justificación computacional: con N = 0 todos los denominadores son 0 y la función devolvería solo NA o NaN. Se prefiere un error explícito a una tabla de resultados vacía.
+
+**Qué se acepta a propósito: las celdas con valor 0 y las tablas sin enfermos.** El control rechaza las entradas que **no pueden ser** una tabla de contingencia, pero no las que son válidas y aportan poca información.
+
+- Justificación estadística: un 0 en una celda es un resultado legítimo; por ejemplo, FP = 0 significa que no hubo falsos positivos. El intervalo de Wilson sigue estando definido con 0 éxitos, y esa es una de las razones para haberlo elegido frente al método de Wald. Una tabla sin enfermos también es válida: la especificidad se puede estimar aunque la sensibilidad no.
+
+- Justificación computacional: rechazar estas tablas haría perder lo que sí se puede calcular. En su lugar, los bloques de cálculo comprueban cada denominador (por ejemplo, ic_wilson() devuelve NA si n = 0) y marcan como NA solo los indicadores que no se pueden estimar.
+
+#### Control 2: los argumentos opcionales
+
+**2.1. Prevalencia.** Si vale NULL (el valor por defecto), no se comprueba nada y la función calcula los valores predictivos directamente a partir de la tabla. Si se indica un valor, debe ser un único número, no ausente y en el intervalo abierto (0, 1).
+
+- Justificación estadística: la prevalencia es una probabilidad, así que tiene que estar entre 0 y 1. Los extremos se excluyen porque harían que el ajuste por Bayes no tuviera sentido: con P = 0 el VPP es siempre 0, y con P = 1 es siempre 1, sea cual sea la sensibilidad y la especificidad de la prueba. Se exige un solo valor porque la función calcula los indicadores para una tabla y una población de destino. Un valor como 5 se rechaza porque probablemente sea un porcentaje, y el mensaje incluye un ejemplo del formato correcto (0,05).
+
+- Justificación computacional: las condiciones se unen con \|\|, que deja de evaluar en cuanto una se cumple. El orden es: tipo, longitud, NA y rango. Así, la comparación de rango solo se hace con un único valor numérico ya comprobado. Con un vector, prevalencia \<= 0 daría varios valores lógicos y if() fallaría; con NA, daría NA y el error sería interno. Gracias al orden, los dos casos se detienen con el mensaje de la función.
+
+**2.2. Nivel de confianza.** Si se pasa NULL de forma explícita, se usa 0,95. Después se exige un único valor numérico, no ausente y en el intervalo abierto (0, 1).
+
+- Justificación estadística: el nivel de confianza es una probabilidad, la probabilidad de cobertura del intervalo. Los extremos se excluyen porque dan intervalos sin sentido: con 0 el intervalo tendría anchura nula y con 1 sería infinito.
+
+- Justificación computacional: el valor crítico se calcula como qnorm(1 - (1 - conf_level) / 2). Con conf_level = 1 da qnorm(1) = Inf, y con conf_level = 0 da qnorm(0.5) = 0. Ninguno de los dos produce un intervalo útil, así que se rechazan antes de llegar a este cálculo. Sustituir NULL por 0,95 hace que pasar NULL equivalga a "usar el valor por defecto".
+
+### Decisión de implementación.
+
+#### Interpretacion del parámetro de prevalencia
+
+El parámetro clave para interpretar la tabla de contingencia 2×2 es la prevalencia, porque los datos introducidos reflejan el diseño del estudio del que proceden.
+
+En un **estudio de cohortes**, los sujetos se reclutan sin saber si están enfermos. Por eso, la proporción de enfermos de la muestra es un estimador de la prevalencia real de la población.
+
+En un **estudio de casos y controles**, en cambio, el investigador selecciona por separado a los enfermos y a los no enfermos. La proporción de enfermos de la muestra es entonces una decisión del diseño, no una característica de la población estudiada. Las medidas que dependen de la prevalencia, como el valor predictivo positivo (VPP) y el negativo (VPN), no pueden calcularse directamente a partir de la tabla y necesitan una prevalencia poblacional externa.
+
+Por este motivo, que se indique o no el argumento prevalencia es lo que permite al algoritmo saber de qué tipo de estudio proceden los datos y, en consecuencia, cómo calcular los valores predictivos. La sensibilidad y la especificidad se calculan siempre igual, porque cada una se obtiene dentro de un solo grupo (enfermos o sanos) y no depende del diseño.
+
+El pseudocódigo del algoritmo es el siguiente:
+
+```         
+Si la prevalencia no está informada como parámetro de la función
+
+    entonces se supone que los datos proceden de un diseño de cohortes y
+
+    la proporción muestral de enfermos se utiliza como estimador de la prevalencia
+
+en caso contrario, sí está informada la prevalencia como parámetro de la función
+
+    entonces se supone que los datos corresponden a un estudio de casos y controles con
+
+    una prevalencia poblacional conocida.
+```
 
 ## Pruebas realizadas
 
@@ -133,13 +203,13 @@ NOTA: Se adjunta el código de cada prueba implementado en R.
 
 La primera prueba es la prueba obligatoria encontrada en la práctica:
 
-```r
+``` r
 indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294)
 ```
 
 La segunda es una prueba sacada de un artículo científico, con la que podemos comprobar que los resultados son los correctos:
 
-```r
+``` r
 indicadores_diagnosticos(VP = 78, FP = 24, FN = 34, VN = 465)
 ```
 
@@ -147,13 +217,13 @@ Los resultados obtenidos son los descritos en Hoyer, A., & Zapf, A. (2021) [1], 
 
 La tercera prueba presenta un comportamiento diferente. En este caso, se introducen valores de entrada iguales a 0, que son válidos, pero que provocan divisiones por cero al calcular determinadas métricas. Como consecuencia, el programa devuelve valores `NA` tanto para las estimaciones puntuales como para los límites de sus correspondientes intervalos de confianza.
 
-```r
+``` r
 indicadores_diagnosticos(VP = 0, FP = 20, FN = 0, VN = 80)
 ```
 
 Además, se hacen varias comprobaciones para evaluar el comportamiento del programa en los casos límite. Algunos de estos ejemplos son la falta de un parámetro de entrada, indicar un parámetro no válido (no numérico positivo) o indicar una prevalencia o un nivel de confianza incorrecta (valor menos que 0 o mayor que 1).
 
-```r
+``` r
 indicadores_diagnosticos(VP = 5, FP = 17, FN = 10)
 indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, prevalencia=2)
 indicadores_diagnosticos(VP = 11, FP = -34, FN = 2, VN = 294)
@@ -163,7 +233,7 @@ indicadores_diagnosticos(VP = "rojo", FP = 20, FN = 5, VN = 80)
 
 Por último, se hacen otras pruebas para demostrar el correcto funcionamiento del programa al insertar los parámetros opcionales. Estos parámetros pueden ser la prevalencia (si estamos ante un estudio de casos y controles) o un nivel de confianza distinto al 5% (parámetro por defecto).
 
-```r
+``` r
 indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, prevalencia=0.2)
 indicadores_diagnosticos(VP = 11, FP = 34, FN = 2, VN = 294, conf_level=0.90)
 ```
@@ -176,7 +246,7 @@ Prueba del artículo: [1] Hoyer, A., & Zapf, A. (2021). Studies for the evaluati
 
 ## Incidencias técnicas
 
-Las incidencias técnicas durante el desarrollo del proyecto han sido escasas. 
+Las incidencias técnicas durante el desarrollo del proyecto han sido escasas.
 
 Por un lado, en la parte de programación de R contábamos con el apoyo de la guía para la creación de paquetes de R proporcionada en clase y los posibles problemas a la hora de crear el paquete, pudieron ser resueltos en clase presencialmente.
 
@@ -184,9 +254,9 @@ Por otro lado, la parte de Stata sí nos resultó más difícil debido a que es 
 
 ## Organización del trabajo
 
-El trabajo se ha realizado en grupo y conjuntamente en todos sus apartados. 
+El trabajo se ha realizado en grupo y conjuntamente en todos sus apartados.
 
-Se optó por una organización en bloques con revisiones por el resto de miembros del grupo. Es decir, cada miembro asumió inicialmente una parte del desarrollo pero todas las partes fueron revisadas y contrastadas por el resto del grupo antes de integrarse. De este modo, todos los miembros participaron en el conjunto del trabajo, aunque el desarrollo inicial de cada bloque estuviera repartido. 
+Se optó por una organización en bloques con revisiones por el resto de miembros del grupo. Es decir, cada miembro asumió inicialmente una parte del desarrollo pero todas las partes fueron revisadas y contrastadas por el resto del grupo antes de integrarse. De este modo, todos los miembros participaron en el conjunto del trabajo, aunque el desarrollo inicial de cada bloque estuviera repartido.
 
 Para coordinar el desarrollo se utilizó GitHub como repositorio remoto compartido. El flujo de trabajo consistía en realizar *commits* ante un nuevo avance para subir los cambios y la posterior revisión del *commit* del resto de miembros del grupo.
 
